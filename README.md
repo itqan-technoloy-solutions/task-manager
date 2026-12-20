@@ -152,6 +152,30 @@ First, create the environment variables file `.env` in the client folder. The `.
 
 &nbsp;
 
+## Roles and workflow
+
+| Role | Can do |
+|---|---|
+| Admin | Everything: users, teams, projects, clients, finance, reports. Approves new tasks and accepts finished work. |
+| Manager | Creates tasks for their own team (sent to an admin for approval), sees their team's progress and reports. |
+| Staff | Works on tasks assigned to them once approved: To Do → In Progress → Completed. |
+| Finance | Clients, finance records and finance reports. No task access. |
+
+A task counts as done only after an admin accepts it. Progress = accepted tasks ÷ assigned tasks.
+
+## Useful server scripts
+
+- `npm run create-admin` – create an admin (or reset one). Optional env: `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`.
+- `npm run migrate` – one-time upgrade of older data to the roles and review workflow. Safe to run again.
+- `npm run seed` – add sample data (users in every role, teams, clients, projects, tasks in every workflow state,
+  finance records, messages). Sample users sign in with `Demo@12345` (override with `SEED_PASSWORD`).
+  `npm run seed:fresh` reloads it; `npm run seed:clear` removes only the sample data.
+
+## Email (optional)
+
+Set the `SMTP_*` values in `server/.env` (see `server/.env.example`) to email task notifications, welcome
+messages and messages marked "Also send by email". Without them the app works the same, without email.
+
 ## For Support, Contact:
 
 - Email: codewavewithasante@gmail.com

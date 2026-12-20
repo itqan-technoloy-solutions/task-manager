@@ -13,6 +13,9 @@ import {
 } from "react-icons/md";
 import { RxActivityLog } from "react-icons/rx";
 import { useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
+import WorkflowPanel from "../components/tasks/WorkflowPanel";
+import { canChangeStage } from "../utils/roles";
 import { toast } from "sonner";
 import { Button, Loading, Tabs } from "../components";
 import { TaskColor } from "../components/tasks";
@@ -36,12 +39,14 @@ const assets = [
 ];
 
 const ICONS = {
+  critical: <MdKeyboardDoubleArrowUp />,
   high: <MdKeyboardDoubleArrowUp />,
   medium: <MdKeyboardArrowUp />,
   low: <MdKeyboardArrowDown />,
 };
 
 const bgColor = {
+  critical: "bg-red-300",
   high: "bg-red-200",
   medium: "bg-yellow-200",
   low: "bg-blue-200",
@@ -81,6 +86,26 @@ const TASKTYPEICON = {
   "in progress": (
     <div className='w-8 h-8 flex items-center justify-center rounded-full bg-violet-600 text-white'>
       <GrInProgress size={16} />
+    </div>
+  ),
+  approved: (
+    <div className='w-8 h-8 flex items-center justify-center rounded-full bg-emerald-600 text-white'>
+      <MdTaskAlt size={18} />
+    </div>
+  ),
+  accepted: (
+    <div className='w-8 h-8 flex items-center justify-center rounded-full bg-emerald-700 text-white'>
+      <MdOutlineDoneAll size={18} />
+    </div>
+  ),
+  rejected: (
+    <div className='w-8 h-8 flex items-center justify-center rounded-full bg-rose-600 text-white'>
+      <FaBug size={14} />
+    </div>
+  ),
+  returned: (
+    <div className='w-8 h-8 flex items-center justify-center rounded-full bg-orange-600 text-white'>
+      <GrInProgress size={14} />
     </div>
   ),
 };
@@ -200,6 +225,7 @@ const Activities = ({ activity, id, refetch }) => {
 const TaskDetail = () => {
   const { id } = useParams();
   const { data, isLoading, refetch } = useGetSingleTaskQuery(id);
+  const { user } = useSelector((state) => state.auth);
   const [subTaskAction, { isLoading: isSubmitting }] =
     useChangeSubTaskStatusMutation();
 
@@ -226,10 +252,13 @@ const TaskDetail = () => {
   };
 
   if (isLoading)
-    <div className='py-10'>
-      <Loading />
-    </div>;
+    return (
+      <div className='py-10'>
+        <Loading />
+      </div>
+    );
 
+  const canWork = canChangeStage(user, task);
   const percentageCompleted =
     task?.subTasks?.length === 0
       ? 0
@@ -264,7 +293,14 @@ const TaskDetail = () => {
 
                 <p className='text-gray-500'>
                   Created At: {new Date(task?.date).toDateString()}
+                  {task?.dueDate && (
+                    <span className='ml-4'>
+                      Due: {new Date(task.dueDate).toDateString()}
+                    </span>
+                  )}
                 </p>
+
+                <WorkflowPanel task={task} />
 
                 <div className='flex items-center gap-8 p-4 border-y border-gray-200'>
                   <div className='space-x-2'>
@@ -354,7 +390,7 @@ const TaskDetail = () => {
 
                             <>
                               <button
-                                disabled={isSubmitting}
+                                disabled={isSubmitting || !canWork}
                                 className={`text-sm outline-none bg-gray-100 text-gray-800 p-1 rounded ${
                                   el?.isCompleted
                                     ? "hover:bg-rose-100 hover:text-rose-800"

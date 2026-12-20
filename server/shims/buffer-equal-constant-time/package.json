@@ -1,0 +1,7 @@
+{
+  "name": "buffer-equal-constant-time",
+  "version": "1.0.1-shim",
+  "description": "Local drop-in for buffer-equal-constant-time 1.0.1, which crashes on Node 26 (SlowBuffer was removed). Uses crypto.timingSafeEqual.",
+  "main": "index.js",
+  "license": "BSD-3-Clause"
+}

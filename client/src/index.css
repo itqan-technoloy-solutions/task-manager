@@ -4,6 +4,66 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Accent colour (Tailwind blue by default); see src/utils/theme.js */
+:root {
+  --accent-50: 239 246 255;
+  --accent-100: 219 234 254;
+  --accent-200: 191 219 254;
+  --accent-300: 147 197 253;
+  --accent-400: 96 165 250;
+  --accent-500: 59 130 246;
+  --accent-600: 37 99 235;
+  --accent-700: 29 78 216;
+  --accent-800: 30 64 175;
+  --accent-900: 30 58 138;
+  --accent-950: 23 37 84;
+}
+
+/* Dark mode: most pages use light utility classes directly, so remap the
+   common ones here instead of adding dark: variants to every element. */
+.dark body,
+.dark main {
+  color-scheme: dark;
+}
+.dark .bg-white {
+  background-color: #1f1f1f;
+}
+.dark .bg-gray-50,
+.dark .bg-gray-100,
+.dark .bg-\[\#f3f4f6\] {
+  background-color: #2a2a2a;
+}
+.dark .text-black,
+.dark .text-gray-900,
+.dark .text-gray-800,
+.dark .text-gray-700,
+.dark .text-slate-900 {
+  color: #e5e7eb;
+}
+.dark .text-gray-600,
+.dark .text-gray-500 {
+  color: #a3a3a3;
+}
+.dark .border-gray-200,
+.dark .border-gray-300,
+.dark .divide-gray-100 > * + * {
+  border-color: #3a3a3a;
+}
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #262626;
+  color: #e5e7eb;
+  border-color: #3a3a3a;
+}
+.dark .recharts-cartesian-grid line {
+  stroke: #3a3a3a;
+}
+.dark .recharts-tooltip-wrapper .recharts-default-tooltip {
+  background-color: #262626 !important;
+  border-color: #3a3a3a !important;
+}
+
 * {
   margin: 0;
   padding: 0;

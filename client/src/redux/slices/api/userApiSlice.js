@@ -10,11 +10,21 @@ export const userApiSlice = apiSlice.injectEndpoints({
         body: data,
         credentials: "include",
       }),
+      invalidatesTags: ["User", "Team"],
     }),
 
     getTeamLists: builder.query({
-      query: ({ search }) => ({
-        url: `${USERS_URL}/get-team?search=${search}`,
+      query: ({ search = "", accessRole = "" }) => ({
+        url: `${USERS_URL}/get-team?${new URLSearchParams({ search, accessRole })}`,
+        method: "GET",
+        credentials: "include",
+      }),
+      providesTags: ["User"],
+    }),
+
+    getMe: builder.query({
+      query: () => ({
+        url: `${USERS_URL}/me`,
         method: "GET",
         credentials: "include",
       }),
@@ -26,6 +36,7 @@ export const userApiSlice = apiSlice.injectEndpoints({
         method: "GET",
         credentials: "include",
       }),
+      providesTags: ["Task", "User"],
     }),
 
     getNotifications: builder.query({
@@ -42,6 +53,7 @@ export const userApiSlice = apiSlice.injectEndpoints({
         method: "DELETE",
         credentials: "include",
       }),
+      invalidatesTags: ["User", "Team"],
     }),
 
     userAction: builder.mutation({
@@ -51,6 +63,7 @@ export const userApiSlice = apiSlice.injectEndpoints({
         body: data,
         credentials: "include",
       }),
+      invalidatesTags: ["User", "Team"],
     }),
 
     markNotiAsRead: builder.mutation({
@@ -82,4 +95,5 @@ export const {
   useGetNotificationsQuery,
   useMarkNotiAsReadMutation,
   useGetUserTaskStatusQuery,
+  useGetMeQuery,
 } = userApiSlice;

@@ -1,5 +1,6 @@
 import express from "express";
 import {
+  acceptTask,
   createSubTask,
   createTask,
   dashboardStatistics,
@@ -8,38 +9,42 @@ import {
   getTask,
   getTasks,
   postTaskActivity,
+  reviewTask,
   trashTask,
   updateSubTaskStage,
   updateTask,
   updateTaskStage,
 } from "../controllers/taskController.js";
-import { isAdminRoute, protectRoute } from "../middleware/authMiddleware.js";
+import {
+  isAdminRoute,
+  protectRoute,
+  requireRole,
+} from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-router.post("/create", protectRoute, isAdminRoute, createTask);
-router.post("/duplicate/:id", protectRoute, isAdminRoute, duplicateTask);
-router.post("/activity/:id", protectRoute, postTaskActivity);
+// Finance users have no access to tasks.
+const taskUsers = requireRole("admin", "manager", "staff");
+const creators = requireRole("admin", "manager");
 
-router.get("/dashboard", protectRoute, dashboardStatistics);
-router.get("/", protectRoute, getTasks);
-router.get("/:id", protectRoute, getTask);
+router.use(protectRoute);
 
-router.put("/create-subtask/:id", protectRoute, isAdminRoute, createSubTask);
-router.put("/update/:id", protectRoute, isAdminRoute, updateTask);
-router.put("/change-stage/:id", protectRoute, updateTaskStage);
-router.put(
-  "/change-status/:taskId/:subTaskId",
-  protectRoute,
-  updateSubTaskStage
-);
-router.put("/:id", protectRoute, isAdminRoute, trashTask);
+router.post("/create", creators, createTask);
+router.post("/duplicate/:id", isAdminRoute, duplicateTask);
+router.post("/activity/:id", taskUsers, postTaskActivity);
 
-router.delete(
-  "/delete-restore/:id?",
-  protectRoute,
-  isAdminRoute,
-  deleteRestoreTask
-);
+router.get("/dashboard", dashboardStatistics);
+router.get("/", taskUsers, getTasks);
+router.get("/:id", taskUsers, getTask);
+
+router.put("/create-subtask/:id", creators, createSubTask);
+router.put("/update/:id", creators, updateTask);
+router.put("/review/:id", isAdminRoute, reviewTask);
+router.put("/accept/:id", isAdminRoute, acceptTask);
+router.put("/change-stage/:id", taskUsers, updateTaskStage);
+router.put("/change-status/:taskId/:subTaskId", taskUsers, updateSubTaskStage);
+router.put("/:id", isAdminRoute, trashTask);
+
+router.delete("/delete-restore/:id?", isAdminRoute, deleteRestoreTask);
 
 export default router;

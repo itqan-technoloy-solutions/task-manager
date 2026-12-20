@@ -4,13 +4,31 @@ import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
 import { useRegisterMutation } from "../redux/slices/api/authApiSlice";
+import { useGetTeamsQuery } from "../redux/slices/api/teamApiSlice";
 import { useUpdateUserMutation } from "../redux/slices/api/userApiSlice";
 import { setCredentials } from "../redux/slices/authSlice";
+import { ROLE_LABELS, isAdmin } from "../utils/roles";
 import { Button, Loading, ModalWrapper, Textbox } from "./";
 
+const selectClass =
+  "w-full bg-transparent px-3 py-2.5 border border-gray-300 dark:border-gray-600 text-gray-900 outline-none focus:ring-2 ring-blue-300";
+
 const AddUser = ({ open, setOpen, userData }) => {
-  let defaultValues = userData ?? {};
   const { user } = useSelector((state) => state.auth);
+  const admin = isAdmin(user);
+  const isNew = !userData;
+
+  const defaultValues = {
+    name: userData?.name || "",
+    title: userData?.title || "",
+    email: userData?.email || "",
+    role: userData?.role || "",
+    phone: userData?.phone || "",
+    bio: userData?.bio || "",
+    accessRole: userData?.accessRole || "staff",
+    team: userData?.team?._id || userData?.team || "",
+    password: "",
+  };
 
   const {
     register,
@@ -19,116 +37,160 @@ const AddUser = ({ open, setOpen, userData }) => {
   } = useForm({ defaultValues });
 
   const dispatch = useDispatch();
+  const { data: teams = [] } = useGetTeamsQuery(undefined, { skip: !admin || !open });
 
   const [addNewUser, { isLoading }] = useRegisterMutation();
   const [updateUser, { isLoading: isUpdating }] = useUpdateUserMutation();
 
   const handleOnSubmit = async (data) => {
+    const payload = { ...data, team: data.team || null };
+    if (!admin) {
+      delete payload.accessRole;
+      delete payload.team;
+      delete payload.role;
+    }
     try {
-      if (userData) {
-        const res = await updateUser(data).unwrap();
+      if (!isNew) {
+        const res = await updateUser({ ...payload, _id: userData._id }).unwrap();
         toast.success(res?.message);
         if (userData?._id === user?._id) {
           dispatch(setCredentials({ ...res?.user }));
         }
       } else {
-        const res = await addNewUser({
-          ...data,
-          password: data?.email,
-        }).unwrap();
-        toast.success("New User added successfully");
+        const res = await addNewUser(payload).unwrap();
+        toast.success(res?.message || "New user added successfully");
       }
-
-      setTimeout(() => {
-        setOpen(false);
-      }, 1500);
+      setOpen(false);
     } catch (err) {
-      console.log(err);
       toast.error(err?.data?.message || err.error);
     }
   };
 
   return (
-    <>
-      <ModalWrapper open={open} setOpen={setOpen}>
-        <form onSubmit={handleSubmit(handleOnSubmit)} className=''>
-          <Dialog.Title
-            as='h2'
-            className='text-base font-bold leading-6 text-gray-900 mb-4'
-          >
-            {userData ? "UPDATE PROFILE" : "ADD NEW USER"}
-          </Dialog.Title>
-          <div className='mt-2 flex flex-col gap-6'>
-            <Textbox
-              placeholder='Full name'
-              type='text'
-              name='name'
-              label='Full Name'
-              className='w-full rounded'
-              register={register("name", {
-                required: "Full name is required!",
-              })}
-              error={errors.name ? errors.name.message : ""}
-            />
-            <Textbox
-              placeholder='Title'
-              type='text'
-              name='title'
-              label='Title'
-              className='w-full rounded'
-              register={register("title", {
-                required: "Title is required!",
-              })}
-              error={errors.title ? errors.title.message : ""}
-            />
-            <Textbox
-              placeholder='Email Address'
-              type='email'
-              name='email'
-              label='Email Address'
-              className='w-full rounded'
-              register={register("email", {
-                required: "Email Address is required!",
-              })}
-              error={errors.email ? errors.email.message : ""}
-            />
+    <ModalWrapper open={open} setOpen={setOpen}>
+      <form onSubmit={handleSubmit(handleOnSubmit)}>
+        <Dialog.Title as='h2' className='text-base font-bold leading-6 text-gray-900 mb-4'>
+          {isNew ? "ADD NEW USER" : "UPDATE PROFILE"}
+        </Dialog.Title>
+        <div className='mt-2 flex flex-col gap-5'>
+          <Textbox
+            placeholder='Full name'
+            name='name'
+            label='Full Name'
+            className='w-full rounded'
+            register={register("name", { required: "Full name is required!" })}
+            error={errors.name?.message}
+          />
+          <Textbox
+            placeholder='Title'
+            name='title'
+            label='Title'
+            className='w-full rounded'
+            register={register("title", { required: "Title is required!" })}
+            error={errors.title?.message}
+          />
+          <Textbox
+            placeholder='Email Address'
+            type='email'
+            name='email'
+            label={isNew ? "Email Address" : "Email Address (cannot be changed)"}
+            className='w-full rounded disabled:text-gray-500'
+            register={register("email", {
+              required: "Email Address is required!",
+              disabled: !isNew,
+            })}
+            error={errors.email?.message}
+          />
 
+          {isNew && (
             <Textbox
-              placeholder='Role'
-              type='text'
-              name='role'
-              label='Role'
+              placeholder='At least 6 characters'
+              type='password'
+              name='password'
+              label='Initial Password'
               className='w-full rounded'
-              register={register("role", {
-                required: "User role is required!",
+              register={register("password", {
+                required: "Password is required!",
+                minLength: { value: 6, message: "At least 6 characters." },
               })}
-              error={errors.role ? errors.role.message : ""}
+              error={errors.password?.message}
+            />
+          )}
+
+          {admin && (
+            <>
+              <Textbox
+                placeholder='e.g. Developer, Designer'
+                name='role'
+                label='Job Role'
+                className='w-full rounded'
+                register={register("role", { required: "Job role is required!" })}
+                error={errors.role?.message}
+              />
+              <div className='flex gap-4'>
+                <label className='w-full flex flex-col gap-1'>
+                  <span className='text-slate-900'>Access Role</span>
+                  <select className={selectClass} {...register("accessRole")}>
+                    {Object.entries(ROLE_LABELS).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className='w-full flex flex-col gap-1'>
+                  <span className='text-slate-900'>Team</span>
+                  <select className={selectClass} {...register("team")}>
+                    <option value=''>— No team —</option>
+                    {teams.map((t) => (
+                      <option key={t._id} value={t._id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </>
+          )}
+
+          <Textbox
+            placeholder='Phone number'
+            name='phone'
+            label='Phone'
+            className='w-full rounded'
+            register={register("phone")}
+          />
+          <label className='flex flex-col gap-1'>
+            <span className='text-slate-900'>Bio</span>
+            <textarea
+              rows={2}
+              {...register("bio")}
+              className='w-full bg-transparent px-3 py-2 border border-gray-300 outline-none focus:ring-2 ring-blue-300'
+            />
+          </label>
+        </div>
+
+        {isLoading || isUpdating ? (
+          <div className='py-5'>
+            <Loading />
+          </div>
+        ) : (
+          <div className='py-3 mt-4 sm:flex sm:flex-row-reverse'>
+            <Button
+              type='submit'
+              className='bg-blue-600 px-8 text-sm font-semibold text-white hover:bg-blue-700  sm:w-auto'
+              label='Submit'
+            />
+            <Button
+              type='button'
+              className='bg-white px-5 text-sm font-semibold text-gray-900 sm:w-auto'
+              onClick={() => setOpen(false)}
+              label='Cancel'
             />
           </div>
-
-          {isLoading || isUpdating ? (
-            <div className='py-5'>
-              <Loading />
-            </div>
-          ) : (
-            <div className='py-3 mt-4 sm:flex sm:flex-row-reverse'>
-              <Button
-                type='submit'
-                className='bg-blue-600 px-8 text-sm font-semibold text-white hover:bg-blue-700  sm:w-auto'
-                label='Submit'
-              />
-
-              <Button
-                type='button'
-                className='bg-white px-5 text-sm font-semibold text-gray-900 sm:w-auto'
-                onClick={() => setOpen(false)}
-                label='Cancel'
-              />
-            </div>
-          )}
-        </form>
-      </ModalWrapper>
-    </>
+        )}
+      </form>
+    </ModalWrapper>
   );
 };
 

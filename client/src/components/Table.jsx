@@ -12,14 +12,19 @@ import { BGS, PRIOTITYSTYELS, TASK_TYPE, formatDate } from "../utils/index.js";
 import { Button, ConfirmatioDialog, UserInfo } from "./index";
 import { AddTask, TaskAssets, TaskColor } from "./tasks";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
+import WorkflowBadge from "./WorkflowBadge";
+import { canEditTask, isAdmin } from "../utils/roles";
 
 const ICONS = {
+  critical: <MdKeyboardDoubleArrowUp />,
   high: <MdKeyboardDoubleArrowUp />,
   medium: <MdKeyboardArrowUp />,
   low: <MdKeyboardArrowDown />,
 };
 
 const Table = ({ tasks }) => {
+  const { user } = useSelector((state) => state.auth);
   const [openDialog, setOpenDialog] = useState(false);
   const [selected, setSelected] = useState(null);
   const [openEdit, setOpenEdit] = useState(false);
@@ -44,11 +49,7 @@ const Table = ({ tasks }) => {
       }).unwrap();
 
       toast.success(res?.message);
-
-      setTimeout(() => {
-        setOpenDialog(false);
-        window.location.reload();
-      }, 500);
+      setOpenDialog(false);
     } catch (err) {
       console.log(err);
       toast.error(err?.data?.message || err.error);
@@ -78,6 +79,7 @@ const Table = ({ tasks }) => {
             </p>
           </div>
         </Link>
+        <WorkflowBadge task={task} className='ml-6' />
       </td>
 
       <td className='py-2'>
@@ -122,19 +124,23 @@ const Table = ({ tasks }) => {
       </td>
 
       <td className='py-2 flex gap-2 md:gap-4 justify-end'>
-        <Button
-          className='text-blue-600 hover:text-blue-500 sm:px-0 text-sm md:text-base'
-          label='Edit'
-          type='button'
-          onClick={() => editClickHandler(task)}
-        />
+        {canEditTask(user, task) && (
+          <Button
+            className='text-blue-600 hover:text-blue-500 sm:px-0 text-sm md:text-base'
+            label='Edit'
+            type='button'
+            onClick={() => editClickHandler(task)}
+          />
+        )}
 
-        <Button
-          className='text-red-700 hover:text-red-500 sm:px-0 text-sm md:text-base'
-          label='Delete'
-          type='button'
-          onClick={() => deleteClicks(task._id)}
-        />
+        {isAdmin(user) && (
+          <Button
+            className='text-red-700 hover:text-red-500 sm:px-0 text-sm md:text-base'
+            label='Delete'
+            type='button'
+            onClick={() => deleteClicks(task._id)}
+          />
+        )}
       </td>
     </tr>
   );

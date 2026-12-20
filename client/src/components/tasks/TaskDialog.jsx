@@ -19,6 +19,12 @@ import AddSubTask from "./AddSubTask";
 import AddTask from "./AddTask";
 import TaskColor from "./TaskColor";
 import { useSelector } from "react-redux";
+import {
+  canChangeStage,
+  canEditTask,
+  isAdmin,
+  isManager,
+} from "../../utils/roles";
 
 const CustomTransition = ({ children }) => (
   <Transition
@@ -46,10 +52,6 @@ const ChangeTaskActions = ({ _id, stage }) => {
       const res = await changeStage(data).unwrap();
 
       toast.success(res?.message);
-
-      setTimeout(() => {
-        window.location.reload();
-      }, 500);
     } catch (err) {
       console.log(err);
       toast.error(err?.data?.message || err.error);
@@ -140,11 +142,7 @@ export default function TaskDialog({ task }) {
       }).unwrap();
 
       toast.success(res?.message);
-
-      setTimeout(() => {
-        setOpenDialog(false);
-        window.location.reload();
-      }, 500);
+      setOpenDialog(false);
     } catch (err) {
       console.log(err);
       toast.error(err?.data?.message || err.error);
@@ -156,37 +154,37 @@ export default function TaskDialog({ task }) {
       const res = await duplicateTask(task._id).unwrap();
 
       toast.success(res?.message);
-
-      setTimeout(() => {
-        setOpenDialog(false);
-        window.location.reload();
-      }, 500);
     } catch (err) {
       console.log(err);
       toast.error(err?.data?.message || err.error);
     }
   };
 
+  const admin = isAdmin(user);
   const items = [
     {
       label: "Open Task",
       icon: <AiTwotoneFolderOpen className='mr-2 h-5 w-5' aria-hidden='true' />,
       onClick: () => navigate(`/task/${task._id}`),
+      allowed: true,
     },
     {
-      label: "Edit",
+      label: task?.approval?.status === "rejected" && !admin ? "Edit & Resubmit" : "Edit",
       icon: <MdOutlineEdit className='mr-2 h-5 w-5' aria-hidden='true' />,
       onClick: () => setOpenEdit(true),
+      allowed: canEditTask(user, task),
     },
     {
       label: "Add Sub-Task",
       icon: <MdAdd className='mr-2 h-5 w-5' aria-hidden='true' />,
       onClick: () => setOpen(true),
+      allowed: admin || isManager(user),
     },
     {
       label: "Duplicate",
       icon: <HiDuplicate className='mr-2 h-5 w-5' aria-hidden='true' />,
       onClick: () => duplicateHanlder(),
+      allowed: admin,
     },
   ];
 
@@ -205,7 +203,7 @@ export default function TaskDialog({ task }) {
                   <Menu.Item key={el.label}>
                     {({ active }) => (
                       <button
-                        disabled={index === 0 ? false : !user.isAdmin}
+                        disabled={!el.allowed}
                         onClick={el?.onClick}
                         className={`${
                           active ? "bg-blue-500 text-white" : "text-gray-900"
@@ -219,17 +217,19 @@ export default function TaskDialog({ task }) {
                 ))}
               </div>
 
-              <div className='px-1 py-1'>
-                <Menu.Item>
-                  <ChangeTaskActions id={task._id} {...task} />
-                </Menu.Item>
-              </div>
+              {canChangeStage(user, task) && (
+                <div className='px-1 py-1'>
+                  <Menu.Item>
+                    <ChangeTaskActions id={task._id} {...task} />
+                  </Menu.Item>
+                </div>
+              )}
 
               <div className='px-1 py-1'>
                 <Menu.Item>
                   {({ active }) => (
                     <button
-                      disabled={!user.isAdmin}
+                      disabled={!admin}
                       onClick={() => deleteClicks()}
                       className={`${
                         active ? "bg-red-100 text-red-900" : "text-red-900"
@@ -255,7 +255,7 @@ export default function TaskDialog({ task }) {
         task={task}
         key={new Date().getTime()}
       />
-      <AddSubTask open={open} setOpen={setOpen} />
+      <AddSubTask open={open} setOpen={setOpen} id={task._id} />
       <ConfirmatioDialog
         open={openDialog}
         setOpen={setOpenDialog}

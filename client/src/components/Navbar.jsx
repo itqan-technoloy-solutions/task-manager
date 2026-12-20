@@ -3,11 +3,32 @@ import { MdOutlineSearch } from "react-icons/md";
 import { useDispatch, useSelector } from "react-redux";
 import { setOpenSidebar } from "../redux/slices/authSlice";
 import NotificationPanel from "./NotificationPanel";
+import { FaEnvelope } from "react-icons/fa";
+import { Link } from "react-router-dom";
+import { useGetUnreadMessagesQuery } from "../redux/slices/api/messageApiSlice";
+import { useT } from "../utils/i18n";
 import UserAvatar from "./UserAvatar";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { updateURL } from "../utils";
 
+const MessagesLink = () => {
+  // Re-checked every minute so new messages show up without a refresh.
+  const { data } = useGetUnreadMessagesQuery(undefined, { pollingInterval: 60000 });
+  const count = data?.count || 0;
+  return (
+    <Link to='/messages' className='relative p-2 text-gray-600 text-xl' aria-label='Messages'>
+      <FaEnvelope />
+      {count > 0 && (
+        <span className='absolute -top-0.5 -right-0.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center'>
+          {count > 99 ? "99+" : count}
+        </span>
+      )}
+    </Link>
+  );
+};
+
 const Navbar = () => {
+  const t = useT();
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
@@ -48,7 +69,7 @@ const Navbar = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
               value={searchTerm}
               type='text'
-              placeholder='Search...'
+              placeholder={t("search")}
               className='flex-1 outline-none bg-transparent placeholder:text-gray-500 text-gray-800'
             />
           </form>
@@ -56,6 +77,7 @@ const Navbar = () => {
       </div>
 
       <div className='flex gap-2 items-center'>
+        <MessagesLink />
         <NotificationPanel />
 
         <UserAvatar />

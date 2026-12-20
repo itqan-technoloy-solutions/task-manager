@@ -16,9 +16,12 @@ import {
   formatDate,
 } from "../../utils/index.js";
 import UserInfo from "../UserInfo.jsx";
+import WorkflowBadge from "../WorkflowBadge.jsx";
+import { isAdmin, isManager } from "../../utils/roles.js";
 import { AddSubTask, TaskAssets, TaskColor, TaskDialog } from "./index";
 
 const ICONS = {
+  critical: <MdKeyboardDoubleArrowUp />,
   high: <MdKeyboardDoubleArrowUp />,
   medium: <MdKeyboardArrowUp />,
   low: <MdKeyboardArrowDown />,
@@ -52,9 +55,17 @@ const TaskCard = ({ task }) => {
               </h4>
             </div>
           </Link>
-          <span className='text-sm text-gray-600 dark:text-gray-400'>
-            {formatDate(new Date(task?.date))}
-          </span>
+          <div className='flex flex-wrap items-center gap-2 mt-1'>
+            <span className='text-sm text-gray-600 dark:text-gray-400'>
+              {formatDate(new Date(task?.date))}
+            </span>
+            {task?.dueDate && (
+              <span className='text-xs text-gray-500'>
+                Due {formatDate(new Date(task.dueDate))}
+              </span>
+            )}
+            <WorkflowBadge task={task} />
+          </div>
         </>
 
         <div className='w-full border-t border-gray-200 dark:border-gray-700 my-2' />
@@ -107,7 +118,7 @@ const TaskCard = ({ task }) => {
 
         <div className='w-full pb-2'>
           <button
-            disabled={user.isAdmin ? false : true}
+            disabled={!(isAdmin(user) || isManager(user))}
             onClick={() => setOpen(true)}
             className='w-full flex gap-4 items-center text-sm text-gray-500 font-semibold disabled:cursor-not-allowed disabled:text-gray-300'
           >

@@ -1,24 +1,57 @@
 import { Transition } from "@headlessui/react";
-import { Fragment, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { IoMdClose } from "react-icons/io";
 import { useDispatch, useSelector } from "react-redux";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 import { Navbar, Sidebar } from "./components";
 import {
+  Clients,
   Dashboard,
+  Finance,
   Login,
+  Payroll,
+  PayrollRun,
+  Payslips,
+  Messages,
+  ProjectDetail,
+  Projects,
+  Reports,
+  Reviews,
+  Settings,
+  StatusPage,
   TaskDetail,
   Tasks,
+  Teams,
   Trash,
   Users,
-  StatusPage,
 } from "./pages";
-import { setOpenSidebar } from "./redux/slices/authSlice";
+import { useGetMeQuery } from "./redux/slices/api/userApiSlice";
+import { logout, setCredentials, setOpenSidebar } from "./redux/slices/authSlice";
+import { roleOf } from "./utils/roles";
+
+// Renders the page only for the listed roles; others go to the dashboard.
+function RequireRole({ roles, children }) {
+  const { user } = useSelector((state) => state.auth);
+  return roles.includes(roleOf(user)) ? children : <Navigate to='/dashboard' replace />;
+}
+
+const TASK_ROLES = ["admin", "manager", "staff"];
 
 function Layout() {
   const { user } = useSelector((state) => state.auth);
   const location = useLocation();
+  const dispatch = useDispatch();
+
+  // Refresh the stored user (role, team) from the server; an expired or
+  // revoked session logs out instead of showing empty pages.
+  const { data: me, error } = useGetMeQuery(undefined, { skip: !user });
+  useEffect(() => {
+    if (me) dispatch(setCredentials(me));
+  }, [me, dispatch]);
+  useEffect(() => {
+    if (error?.status === 401) dispatch(logout());
+  }, [error, dispatch]);
 
   return user ? (
     <div className='w-full h-screen flex flex-col md:flex-row'>
@@ -91,23 +124,71 @@ const MobileSidebar = () => {
 };
 
 const App = () => {
-  const theme = "light";
-
   return (
-    <main className={theme}>
+    <main>
       <div className='w-full min-h-screen bg-[#f3f4f6] dark:bg-[#0d0d0df4]'>
         <Routes>
           <Route element={<Layout />}>
-            <Route index psth='/' element={<Navigate to='/dashboard' />} />
+            <Route index path='/' element={<Navigate to='/dashboard' />} />
             <Route path='/dashboard' element={<Dashboard />} />
-            <Route path='/tasks' element={<Tasks />} />
-            <Route path='/completed/:status?' element={<Tasks />} />
-            <Route path='/in-progress/:status?' element={<Tasks />} />
-            <Route path='/todo/:status?' element={<Tasks />} />
-            <Route path='/trashed' element={<Trash />} />
-            <Route path='/task/:id' element={<TaskDetail />} />
-            <Route path='/team' element={<Users />} />
-            <Route path='/status' element={<StatusPage />} />
+            {[
+              ["/tasks", <Tasks />],
+              ["/completed/:status?", <Tasks />],
+              ["/in-progress/:status?", <Tasks />],
+              ["/todo/:status?", <Tasks />],
+              ["/task/:id", <TaskDetail />],
+            ].map(([path, el]) => (
+              <Route
+                key={path}
+                path={path}
+                element={<RequireRole roles={TASK_ROLES}>{el}</RequireRole>}
+              />
+            ))}
+            <Route
+              path='/reviews'
+              element={<RequireRole roles={["admin"]}><Reviews /></RequireRole>}
+            />
+            <Route
+              path='/trashed'
+              element={<RequireRole roles={["admin"]}><Trash /></RequireRole>}
+            />
+            <Route
+              path='/team'
+              element={<RequireRole roles={["admin"]}><Users /></RequireRole>}
+            />
+            <Route
+              path='/teams'
+              element={<RequireRole roles={["admin", "manager"]}><Teams /></RequireRole>}
+            />
+            <Route path='/projects' element={<Projects />} />
+            <Route path='/projects/:id' element={<ProjectDetail />} />
+            <Route path='/messages' element={<Messages />} />
+            <Route path='/settings' element={<Settings />} />
+            <Route path='/payslips' element={<Payslips />} />
+            <Route
+              path='/clients'
+              element={<RequireRole roles={["admin", "finance"]}><Clients /></RequireRole>}
+            />
+            <Route
+              path='/finance'
+              element={<RequireRole roles={["admin", "finance"]}><Finance /></RequireRole>}
+            />
+            <Route
+              path='/payroll'
+              element={<RequireRole roles={["admin", "finance"]}><Payroll /></RequireRole>}
+            />
+            <Route
+              path='/payroll/:id'
+              element={<RequireRole roles={["admin", "finance"]}><PayrollRun /></RequireRole>}
+            />
+            <Route
+              path='/reports'
+              element={<RequireRole roles={["admin", "manager", "finance"]}><Reports /></RequireRole>}
+            />
+            <Route
+              path='/status'
+              element={<RequireRole roles={["admin", "manager"]}><StatusPage /></RequireRole>}
+            />
           </Route>
 
           <Route path='/log-in' element={<Login />} />

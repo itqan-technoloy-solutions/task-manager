@@ -7,6 +7,11 @@ const baseQuery = fetchBaseQuery({ baseUrl: API_URL });
 
 export const apiSlice = createApi({
   baseQuery,
-  tagTypes: [],
+  // Always show fresh data: refetch when a page opens, when the browser tab
+  // regains focus and after the network comes back (other users change data).
+  refetchOnMountOrArgChange: true,
+  refetchOnFocus: true,
+  refetchOnReconnect: true,
+  tagTypes: ["Task", "User", "Team", "Client", "Project", "Finance", "Message", "Payroll"],
   endpoints: (builder) => ({}),
 });

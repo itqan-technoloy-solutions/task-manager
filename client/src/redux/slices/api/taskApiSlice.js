@@ -10,6 +10,7 @@ export const postApiSlice = apiSlice.injectEndpoints({
         body: data,
         credentials: "include",
       }),
+      invalidatesTags: ["Task", "Project"],
     }),
 
     duplicateTask: builder.mutation({
@@ -19,6 +20,7 @@ export const postApiSlice = apiSlice.injectEndpoints({
         body: {},
         credentials: "include",
       }),
+      invalidatesTags: ["Task", "Project"],
     }),
 
     updateTask: builder.mutation({
@@ -28,14 +30,44 @@ export const postApiSlice = apiSlice.injectEndpoints({
         body: data,
         credentials: "include",
       }),
+      invalidatesTags: ["Task", "Project"],
     }),
 
     getAllTask: builder.query({
-      query: ({ strQuery, isTrashed, search }) => ({
-        url: `${TASKS_URL}?stage=${strQuery}&isTrashed=${isTrashed}&search=${search}`,
+      query: ({ strQuery = "", isTrashed = "", search = "", review = "", project = "" }) => ({
+        url: `${TASKS_URL}?${new URLSearchParams({
+          stage: strQuery,
+          isTrashed,
+          search,
+          review,
+          project,
+        })}`,
         method: "GET",
         credentials: "include",
       }),
+      providesTags: ["Task"],
+    }),
+
+    // Admin: approve/reject a pending task. decision: "approve" | "reject"
+    reviewTask: builder.mutation({
+      query: ({ id, decision, note }) => ({
+        url: `${TASKS_URL}/review/${id}`,
+        method: "PUT",
+        body: { decision, note },
+        credentials: "include",
+      }),
+      invalidatesTags: ["Task", "Project"],
+    }),
+
+    // Admin: accept finished work or return it. decision: "accept" | "return"
+    acceptTask: builder.mutation({
+      query: ({ id, decision, note }) => ({
+        url: `${TASKS_URL}/accept/${id}`,
+        method: "PUT",
+        body: { decision, note },
+        credentials: "include",
+      }),
+      invalidatesTags: ["Task", "Project"],
     }),
 
     getSingleTask: builder.query({
@@ -44,6 +76,7 @@ export const postApiSlice = apiSlice.injectEndpoints({
         method: "GET",
         credentials: "include",
       }),
+      providesTags: ["Task"],
     }),
 
     createSubTask: builder.mutation({
@@ -53,6 +86,7 @@ export const postApiSlice = apiSlice.injectEndpoints({
         body: data,
         credentials: "include",
       }),
+      invalidatesTags: ["Task", "Project"],
     }),
 
     postTaskActivity: builder.mutation({
@@ -62,6 +96,7 @@ export const postApiSlice = apiSlice.injectEndpoints({
         body: data,
         credentials: "include",
       }),
+      invalidatesTags: ["Task", "Project"],
     }),
 
     trashTast: builder.mutation({
@@ -70,6 +105,7 @@ export const postApiSlice = apiSlice.injectEndpoints({
         method: "PUT",
         credentials: "include",
       }),
+      invalidatesTags: ["Task", "Project"],
     }),
 
     deleteRestoreTast: builder.mutation({
@@ -78,6 +114,7 @@ export const postApiSlice = apiSlice.injectEndpoints({
         method: "DELETE",
         credentials: "include",
       }),
+      invalidatesTags: ["Task", "Project"],
     }),
 
     getDasboardStats: builder.query({
@@ -86,6 +123,7 @@ export const postApiSlice = apiSlice.injectEndpoints({
         method: "GET",
         credentials: "include",
       }),
+      providesTags: ["Task"],
     }),
 
     changeTaskStage: builder.mutation({
@@ -95,6 +133,7 @@ export const postApiSlice = apiSlice.injectEndpoints({
         body: data,
         credentials: "include",
       }),
+      invalidatesTags: ["Task", "Project"],
     }),
 
     changeSubTaskStatus: builder.mutation({
@@ -104,6 +143,7 @@ export const postApiSlice = apiSlice.injectEndpoints({
         body: data,
         credentials: "include",
       }),
+      invalidatesTags: ["Task", "Project"],
     }),
   }),
 });
@@ -121,4 +161,6 @@ export const {
   useGetDasboardStatsQuery,
   useChangeTaskStageMutation,
   useChangeSubTaskStatusMutation,
+  useReviewTaskMutation,
+  useAcceptTaskMutation,
 } = postApiSlice;

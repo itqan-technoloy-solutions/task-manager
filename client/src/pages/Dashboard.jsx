@@ -14,6 +14,36 @@ import { Chart, Loading, UserInfo } from "../components";
 import { useGetDasboardStatsQuery } from "../redux/slices/api/taskApiSlice";
 import { BGS, PRIOTITYSTYELS, TASK_TYPE, getInitials } from "../utils";
 import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+import { ROLE_LABELS, roleOf } from "../utils/roles";
+import { useT } from "../utils/i18n";
+import { StatCard, money } from "../components/ui";
+import { useGetReportQuery } from "../redux/slices/api/businessApiSlice";
+
+// Finance users get money figures instead of task cards.
+const FinanceDashboard = ({ user }) => {
+  const t = useT();
+  const { data } = useGetReportQuery({});
+  const f = data?.finance;
+  return (
+    <div className='py-4 flex flex-col gap-5'>
+      <h2 className='text-2xl font-semibold'>
+        {t("welcome_back")}, {user?.name}
+      </h2>
+      {f && (
+        <div className='grid grid-cols-1 sm:grid-cols-3 gap-5'>
+          <StatCard label={t("income")} value={money(f.income)} tone='text-emerald-700' />
+          <StatCard label={t("expense")} value={money(f.expense)} tone='text-rose-700' />
+          <StatCard label={t("net_profit")} value={money(f.net)} tone={f.net >= 0 ? "text-emerald-700" : "text-rose-700"} />
+        </div>
+      )}
+      <div className='flex gap-3'>
+        <Link to='/finance' className='px-4 py-2 rounded bg-blue-600 text-white text-sm font-semibold'>{t("finance")}</Link>
+        <Link to='/reports' className='px-4 py-2 rounded border bg-white text-sm font-semibold'>{t("reports")}</Link>
+      </div>
+    </div>
+  );
+};
 
 const Card = ({ label, count, bg, icon }) => {
   return (
@@ -21,7 +51,6 @@ const Card = ({ label, count, bg, icon }) => {
       <div className='h-full flex flex-1 flex-col justify-between'>
         <p className='text-base text-gray-600'>{label}</p>
         <span className='text-2xl font-semibold'>{count}</span>
-        <span className='text-sm text-gray-400'>{"111 last month"}</span>
       </div>
       <div
         className={clsx(
@@ -36,14 +65,20 @@ const Card = ({ label, count, bg, icon }) => {
 };
 
 const Dashboard = () => {
-  const { data, isLoading, error } = useGetDasboardStatsQuery();
   const { user } = useSelector((state) => state.auth);
+  const t = useT();
+  const role = roleOf(user);
+  const { data, isLoading } = useGetDasboardStatsQuery(undefined, {
+    skip: role === "finance",
+  });
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
   }, []);
 
-  const totals = data?.tasks || [];
+  const totals = data?.tasks || {};
+
+  if (role === "finance") return <FinanceDashboard user={user} />;
 
   if (isLoading)
     return (
@@ -55,31 +90,31 @@ const Dashboard = () => {
   const stats = [
     {
       _id: "1",
-      label: "TOTAL TASK",
+      label: t("total_tasks"),
       total: data?.totalTasks || 0,
       icon: <FaNewspaper />,
       bg: "bg-[#1d4ed8]",
     },
     {
       _id: "2",
-      label: "COMPLTED TASK",
+      label: t("completed_tasks"),
       total: totals["completed"] || 0,
       icon: <MdAdminPanelSettings />,
       bg: "bg-[#0f766e]",
     },
     {
       _id: "3",
-      label: "TASK IN PROGRESS ",
+      label: t("tasks_in_progress"),
       total: totals["in progress"] || 0,
       icon: <LuClipboardEdit />,
       bg: "bg-[#f59e0b]",
     },
     {
       _id: "4",
-      label: "TODOS",
-      total: totals["todo"],
+      label: t("todos"),
+      total: totals["todo"] || 0,
       icon: <FaArrowsToDot />,
-      bg: "bg-[#be185d]" || 0,
+      bg: "bg-[#be185d]",
     },
   ];
 
@@ -92,9 +127,34 @@ const Dashboard = () => {
           ))}
         </div>
 
+        {data?.review && (
+          <div className='grid grid-cols-2 md:grid-cols-4 gap-5 mt-5'>
+            {[
+              [t("pending_approval"), data.review.pending, "text-amber-700", role === "admin" ? "/reviews" : null],
+              [t("awaiting_acceptance"), data.review.awaiting, "text-sky-700", role === "admin" ? "/reviews" : null],
+              [t("accepted"), data.review.accepted, "text-emerald-700", null],
+              [t("overall_progress"), (data.percent ?? 0) + "%", "text-gray-900", role === "staff" ? null : "/status"],
+            ].map(([label, value, color, to]) => {
+              const body = (
+                <div className='h-full bg-white p-4 shadow-md rounded-md'>
+                  <p className='text-sm text-gray-500'>{label}</p>
+                  <p className={clsx("text-2xl font-semibold", color)}>{value}</p>
+                </div>
+              );
+              return to ? (
+                <Link key={label} to={to} className='hover:opacity-80'>
+                  {body}
+                </Link>
+              ) : (
+                <div key={label}>{body}</div>
+              );
+            })}
+          </div>
+        )}
+
         <div className='w-full bg-white my-16 p-4 rounded shadow-sm'>
           <h4 className='text-xl text-gray-500 font-bold mb-2'>
-            Chart by Priority
+            {t("chart_by_priority")}
           </h4>
           <Chart data={data?.graphData} />
         </div>
@@ -166,6 +226,7 @@ const TaskTable = ({ tasks }) => {
   const { user } = useSelector((state) => state.auth);
 
   const ICONS = {
+    critical: <MdKeyboardDoubleArrowUp />,
     high: <MdKeyboardDoubleArrowUp />,
     medium: <MdKeyboardArrowUp />,
     low: <MdKeyboardArrowDown />,

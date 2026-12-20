@@ -7,6 +7,7 @@ import {
 } from "firebase/storage";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { useSelector } from "react-redux";
 import { BiImages } from "react-icons/bi";
 import { toast } from "sonner";
 
@@ -15,6 +16,8 @@ import {
   useUpdateTaskMutation,
 } from "../../redux/slices/api/taskApiSlice";
 import { dateFormatter } from "../../utils";
+import { isAdmin } from "../../utils/roles";
+import { useGetProjectsQuery } from "../../redux/slices/api/businessApiSlice";
 import { app } from "../../utils/firebase";
 import Button from "../Button";
 import Loading from "../Loading";
@@ -24,9 +27,10 @@ import Textbox from "../Textbox";
 import UserList from "./UsersSelect";
 
 const LISTS = ["TODO", "IN PROGRESS", "COMPLETED"];
-const PRIORIRY = ["HIGH", "MEDIUM", "NORMAL", "LOW"];
+const PRIORIRY = ["CRITICAL", "HIGH", "MEDIUM", "NORMAL", "LOW"];
 
-const uploadedFileURLs = [];
+// Filled by uploadFile during one submit, then cleared.
+let uploadedFileURLs = [];
 
 const uploadFile = async (file) => {
   const storage = getStorage(app);
@@ -60,15 +64,15 @@ const uploadFile = async (file) => {
 };
 
 const AddTask = ({ open, setOpen, task }) => {
+  const { user } = useSelector((state) => state.auth);
+  const admin = isAdmin(user);
+
   const defaultValues = {
     title: task?.title || "",
     date: dateFormatter(task?.date || new Date()),
-    team: [],
-    stage: "",
-    priority: "",
-    assets: [],
-    description: "",
-    links: "",
+    dueDate: task?.dueDate ? dateFormatter(task.dueDate) : "",
+    description: task?.description || "",
+    links: task?.links?.join(", ") || "",
   };
   const {
     register,
@@ -77,11 +81,15 @@ const AddTask = ({ open, setOpen, task }) => {
   } = useForm({ defaultValues });
 
   const [stage, setStage] = useState(task?.stage?.toUpperCase() || LISTS[0]);
-  const [team, setTeam] = useState(task?.team || []);
+  const [team, setTeam] = useState(
+    (task?.team || []).map((m) => m?._id ?? m)
+  );
   const [priority, setPriority] = useState(
-    task?.priority?.toUpperCase() || PRIORIRY[2]
+    task?.priority?.toUpperCase() || "NORMAL"
   );
   const [assets, setAssets] = useState([]);
+  const [project, setProject] = useState(task?.project?._id || task?.project || "");
+  const { data: projects = [] } = useGetProjectsQuery({}, { skip: !open });
   const [uploading, setUploading] = useState(false);
 
   const [createTask, { isLoading }] = useCreateTaskMutation();
@@ -89,6 +97,11 @@ const AddTask = ({ open, setOpen, task }) => {
   const URLS = task?.assets ? [...task.assets] : [];
 
   const handleOnSubmit = async (data) => {
+    if (team.length === 0) {
+      toast.error("Assign the task to at least one person.");
+      return;
+    }
+    uploadedFileURLs = [];
     for (const file of assets) {
       setUploading(true);
       try {
@@ -106,10 +119,12 @@ const AddTask = ({ open, setOpen, task }) => {
         ...data,
         assets: [...URLS, ...uploadedFileURLs],
         team,
-        stage,
         priority,
+        dueDate: data.dueDate || null,
+        project: project || null,
+        // Only an admin picks the stage; a manager's task always starts at To Do.
+        ...(admin ? { stage } : {}),
       };
-      console.log(data, newData);
       const res = task?._id
         ? await updateTask({ ...newData, _id: task._id }).unwrap()
         : await createTask(newData).unwrap();
@@ -153,13 +168,36 @@ const AddTask = ({ open, setOpen, task }) => {
               error={errors.title ? errors.title.message : ""}
             />
             <UserList setTeam={setTeam} team={team} />
+            <label className='flex flex-col gap-1'>
+              <span className='text-slate-900'>Project</span>
+              <select
+                value={project}
+                onChange={(e) => setProject(e.target.value)}
+                className='w-full bg-transparent px-3 py-2.5 border border-gray-300 rounded outline-none focus:ring-2 ring-blue-300'
+              >
+                <option value=''>— No project —</option>
+                {projects.map((p) => (
+                  <option key={p._id} value={p._id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {!admin && !task && (
+              <p className='-mt-2 text-sm text-amber-700 bg-amber-50 rounded px-3 py-2'>
+                This task will be sent to an admin for review. Staff can start
+                once it is approved.
+              </p>
+            )}
             <div className='flex gap-4'>
-              <SelectList
-                label='Task Stage'
-                lists={LISTS}
-                selected={stage}
-                setSelected={setStage}
-              />
+              {admin && (
+                <SelectList
+                  label='Task Stage'
+                  lists={LISTS}
+                  selected={stage}
+                  setSelected={setStage}
+                />
+              )}
               <SelectList
                 label='Priority Level'
                 lists={PRIORIRY}
@@ -181,6 +219,17 @@ const AddTask = ({ open, setOpen, task }) => {
                   error={errors.date ? errors.date.message : ""}
                 />
               </div>
+              <div className='w-full'>
+                <Textbox
+                  type='date'
+                  name='dueDate'
+                  label='Due Date'
+                  className='w-full rounded'
+                  register={register("dueDate")}
+                />
+              </div>
+            </div>
+            <div className='flex gap-4'>
               <div className='w-full flex items-center justify-center mt-4'>
                 <label
                   className='flex items-center gap-1 text-base text-ascent-2 hover:text-ascent-1 cursor-pointer my-4'

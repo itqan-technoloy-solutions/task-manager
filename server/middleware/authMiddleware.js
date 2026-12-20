@@ -1,47 +1,64 @@
 import asyncHandler from "express-async-handler";
 import jwt from "jsonwebtoken";
+import Team from "../models/teamModel.js";
 import User from "../models/userModel.js";
 
+const unauthorized = (res) =>
+  res
+    .status(401)
+    .json({ status: false, message: "Not authorized. Try login again." });
+
 const protectRoute = asyncHandler(async (req, res, next) => {
-  let token = req.cookies.token;
+  const token = req.cookies.token;
+  if (!token) return unauthorized(res);
 
-  if (token) {
-    try {
-      const decodedToken = jwt.verify(token, process.env.JWT_SECRET);
-
-      const resp = await User.findById(decodedToken.userId).select(
-        "isAdmin email"
-      );
-
-      req.user = {
-        email: resp.email,
-        isAdmin: resp.isAdmin,
-        userId: decodedToken.userId,
-      };
-
-      next();
-    } catch (error) {
-      console.error(error);
-      return res
-        .status(401)
-        .json({ status: false, message: "Not authorized. Try login again." });
-    }
-  } else {
-    return res
-      .status(401)
-      .json({ status: false, message: "Not authorized. Try login again." });
+  let decodedToken;
+  try {
+    decodedToken = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    return unauthorized(res);
   }
+
+  const user = await User.findById(decodedToken.userId).select(
+    "email accessRole isAdmin isActive team"
+  );
+  if (!user || !user.isActive) return unauthorized(res);
+
+  // Users created before roles existed only have isAdmin.
+  const accessRole = user.accessRole || (user.isAdmin ? "admin" : "staff");
+
+  req.user = {
+    userId: String(user._id),
+    email: user.email,
+    accessRole,
+    isAdmin: accessRole === "admin",
+    team: user.team ? String(user.team) : null,
+  };
+
+  if (accessRole === "manager") {
+    const managed = await Team.findOne({ manager: user._id }).select("_id");
+    req.user.managedTeamId = managed ? String(managed._id) : null;
+    req.user.managedMemberIds = managed
+      ? (await User.find({ team: managed._id }).select("_id")).map((u) =>
+          String(u._id)
+        )
+      : [];
+  }
+
+  next();
 });
 
-const isAdminRoute = (req, res, next) => {
-  if (req.user && req.user.isAdmin) {
-    next();
-  } else {
-    return res.status(401).json({
+// requireRole("admin", "manager") lets either role through.
+const requireRole =
+  (...roles) =>
+  (req, res, next) => {
+    if (req.user && roles.includes(req.user.accessRole)) return next();
+    return res.status(403).json({
       status: false,
-      message: "Not authorized as admin. Try login as admin.",
+      message: "You do not have permission to do this.",
     });
-  }
-};
+  };
 
-export { isAdminRoute, protectRoute };
+const isAdminRoute = requireRole("admin");
+
+export { isAdminRoute, protectRoute, requireRole };

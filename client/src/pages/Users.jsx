@@ -16,6 +16,7 @@ import {
   useUserActionMutation,
 } from "../redux/slices/api/userApiSlice";
 import { getInitials } from "../utils/index";
+import { ROLE_LABELS, ROLE_STYLES, roleOf } from "../utils/roles";
 import { useSearchParams } from "react-router-dom";
 
 const Users = () => {
@@ -38,6 +39,11 @@ const Users = () => {
     setOpenDialog(true);
   };
 
+  const addClick = () => {
+    setSelected(null);
+    setOpen(true);
+  };
+
   const editClick = (el) => {
     setSelected(el);
     setOpen(true);
@@ -50,15 +56,15 @@ const Users = () => {
 
   const deleteHandler = async () => {
     try {
-      const res = await deleteUser(selected);
+      const res = await deleteUser(selected).unwrap();
 
       refetch();
-      toast.success(res?.data?.message);
+      toast.success(res?.message);
       setSelected(null);
       setTimeout(() => {
         setOpenDialog(false);
       }, 500);
-    } catch (error) {
+    } catch (err) {
       console.log(err);
       toast.error(err?.data?.message || err.error);
     }
@@ -69,15 +75,15 @@ const Users = () => {
       const res = await userAction({
         isActive: !selected?.isActive,
         id: selected?._id,
-      });
+      }).unwrap();
 
       refetch();
-      toast.success(res?.data?.message);
+      toast.success(res?.message);
       setSelected(null);
       setTimeout(() => {
         setOpenAction(false);
       }, 500);
-    } catch (error) {
+    } catch (err) {
       console.log(err);
       toast.error(err?.data?.message || err.error);
     }
@@ -93,7 +99,9 @@ const Users = () => {
         <th className='py-2'>Full Name</th>
         <th className='py-2'>Title</th>
         <th className='py-2'>Email</th>
-        <th className='py-2'>Role</th>
+        <th className='py-2'>Job Role</th>
+        <th className='py-2'>Access</th>
+        <th className='py-2'>Team</th>
         <th className='py-2'>Active</th>
       </tr>
     </thead>
@@ -114,6 +122,17 @@ const Users = () => {
       <td className='p-2'>{user.title}</td>
       <td className='p-2'>{user.email}</td>
       <td className='p-2'>{user.role}</td>
+      <td className='p-2'>
+        <span
+          className={clsx(
+            "px-2 py-0.5 rounded-full text-xs font-semibold",
+            ROLE_STYLES[roleOf(user)]
+          )}
+        >
+          {ROLE_LABELS[roleOf(user)]}
+        </span>
+      </td>
+      <td className='p-2'>{user.team?.name || "—"}</td>
       <td>
         <button
           onClick={() => userStatusClick(user)}
@@ -151,13 +170,13 @@ const Users = () => {
     <>
       <div className='w-full md:px-1 px-0 mb-6'>
         <div className='flex items-center justify-between mb-8'>
-          <Title title='  Team Members' />
+          <Title title='Users' />
 
           <Button
             label='Add New User'
             icon={<IoMdAdd className='text-lg' />}
             className='flex flex-row-reverse gap-1 items-center bg-blue-600 text-white rounded-md 2xl:py-2.5'
-            onClick={() => setOpen(true)}
+            onClick={addClick}
           />
         </div>
         <div className='bg-white dark:bg-[#1f1f1f] px-2 md:px-4 py-4 shadow rounded'>
