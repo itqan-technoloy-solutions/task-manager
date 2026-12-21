@@ -33,98 +33,81 @@ const TaskCard = ({ task }) => {
 
   return (
     <>
-      <div className='w-full h-fit bg-white dark:bg-[#1f1f1f] shadow-md p-4 rounded'>
-        <div className='w-full flex justify-between'>
-          <div
+      <div className='card card-hover group w-full h-fit p-4 flex flex-col gap-3'>
+        <div className='w-full flex items-center justify-between'>
+          <span
             className={clsx(
-              "flex flex-1 gap-1 items-center text-sm font-medium",
+              "chip bg-slate-100 dark:bg-white/5 capitalize",
               PRIOTITYSTYELS[task?.priority]
             )}
           >
-            <span className='text-lg'>{ICONS[task?.priority]}</span>
-            <span className='uppercase'>{task?.priority} Priority</span>
-          </div>
+            <span className='text-sm'>{ICONS[task?.priority]}</span>
+            {task?.priority}
+          </span>
           <TaskDialog task={task} />
         </div>
-        <>
-          <Link to={`/task/${task._id}`}>
-            <div className='flex items-center gap-2'>
-              <TaskColor className={TASK_TYPE[task.stage]} />
-              <h4 className='text- line-clamp-1 text-black dark:text-white'>
-                {task?.title}
-              </h4>
-            </div>
+
+        <div>
+          <Link to={`/task/${task._id}`} className='flex items-start gap-2'>
+            <TaskColor className={clsx("mt-1.5 shrink-0", TASK_TYPE[task.stage])} />
+            <h4 className='font-semibold leading-snug line-clamp-2 text-slate-900 dark:text-white group-hover:text-blue-600 transition'>
+              {task?.title}
+            </h4>
           </Link>
-          <div className='flex flex-wrap items-center gap-2 mt-1'>
-            <span className='text-sm text-gray-600 dark:text-gray-400'>
-              {formatDate(new Date(task?.date))}
-            </span>
+          <div className='flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-xs text-slate-500'>
+            <span>{formatDate(new Date(task?.date))}</span>
             {task?.dueDate && (
-              <span className='text-xs text-gray-500'>
-                Due {formatDate(new Date(task.dueDate))}
-              </span>
+              <>
+                <span className='text-slate-300'>•</span>
+                <span>Due {formatDate(new Date(task.dueDate))}</span>
+              </>
             )}
             <WorkflowBadge task={task} />
           </div>
-        </>
+        </div>
 
-        <div className='w-full border-t border-gray-200 dark:border-gray-700 my-2' />
-        <div className='flex items-center justify-between mb-2'>
+        {task?.subTasks?.length > 0 && (
+          <div className='rounded-xl bg-slate-50 dark:bg-white/[0.03] px-3 py-2 flex items-center justify-between gap-2'>
+            <span className='text-sm text-slate-700 line-clamp-1'>{task?.subTasks[0].title}</span>
+            {task?.subTasks[0]?.tag && (
+              <span className='chip bg-blue-500/10 text-blue-600 shrink-0'>{task?.subTasks[0]?.tag}</span>
+            )}
+          </div>
+        )}
+
+        <div className='flex items-center justify-between pt-3 border-t border-line'>
           <TaskAssets
             activities={task?.activities?.length}
             subTasks={task?.subTasks}
             assets={task?.assets?.length}
           />
 
-          <div className='flex flex-row-reverse'>
-            {task?.team?.length > 0 &&
-              task?.team?.map((m, index) => (
-                <div
-                  key={index}
-                  className={clsx(
-                    "w-7 h-7 rounded-full text-white flex items-center justify-center text-sm -mr-1",
-                    BGS[index % BGS?.length]
-                  )}
-                >
-                  <UserInfo user={m} />
-                </div>
-              ))}
-          </div>
-        </div>
-
-        {/* subtasks */}
-        {task?.subTasks?.length > 0 ? (
-          <div className='py-4 border-t border-gray-200 dark:border-gray-700'>
-            <h5 className='text-base line-clamp-1 text-black dark:text-gray-400'>
-              {task?.subTasks[0].title}
-            </h5>
-
-            <div className='p-4 space-x-8'>
-              <span className='text-sm text-gray-600 dark:text-gray-500'>
-                {formatDate(new Date(task?.subTasks[0]?.date))}
-              </span>
-              <span className='bg-blue-600/10 px-3 py-1 rounded-full text-blue-700 font-medium'>
-                {task?.subTasks[0]?.tag}
-              </span>
+          <div className='flex items-center gap-2'>
+            {(isAdmin(user) || isManager(user)) && (
+              <button
+                onClick={() => setOpen(true)}
+                title='Add sub-task'
+                aria-label='Add sub-task'
+                className='grid place-items-center w-7 h-7 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-500/10 opacity-0 group-hover:opacity-100 focus:opacity-100 transition'
+              >
+                <IoMdAdd />
+              </button>
+            )}
+            <div className='flex -space-x-2'>
+              {task?.team?.length > 0 &&
+                task?.team?.map((m, index) => (
+                  <div
+                    key={index}
+                    className={clsx(
+                      "w-7 h-7 rounded-full ring-2 ring-white dark:ring-[#111625] text-white flex items-center justify-center text-[11px] font-semibold",
+                      BGS[index % BGS?.length]
+                    )}
+                  >
+                    <UserInfo user={m} />
+                  </div>
+                ))}
             </div>
           </div>
-        ) : (
-          <div>
-            <div className='py-4 border-t border-gray-200 dark:border-gray-700'>
-              <span className='text-gray-500'>No Sub-Task</span>
-            </div>
-          </div>
-        )}
-
-        <div className='w-full pb-2'>
-          <button
-            disabled={!(isAdmin(user) || isManager(user))}
-            onClick={() => setOpen(true)}
-            className='w-full flex gap-4 items-center text-sm text-gray-500 font-semibold disabled:cursor-not-allowed disabled:text-gray-300'
-          >
-            <IoMdAdd className='text-lg' />
-            <span>ADD SUBTASK</span>
-          </button>
         </div>
       </div>
 

@@ -14,7 +14,13 @@ export default {
   darkMode: "class",
   theme: {
     extend: {
-      colors: { blue: accent },
+      colors: {
+        blue: accent,
+        page: "rgb(var(--page) / <alpha-value>)",
+        card: "rgb(var(--card) / <alpha-value>)",
+        line: "rgb(var(--line) / <alpha-value>)",
+      },
+      borderColor: { DEFAULT: "rgb(var(--line))" },
     },
   },
   plugins: [],

@@ -11,7 +11,7 @@ const Textbox = React.forwardRef(
         {label && (
           <span
             htmlFor={name}
-            className={clsx("text-slate-900 dark:text-gray-500", labelClass)}
+            className={clsx("text-[13px] font-medium text-slate-700 dark:text-slate-300", labelClass)}
           >
             {label}
           </span>
@@ -24,7 +24,7 @@ const Textbox = React.forwardRef(
             placeholder={placeholder}
             ref={ref}
             className={clsx(
-              "bg-transparent px-3 py-2.5 2xl:py-3 border border-gray-300 dark:border-gray-600 placeholder-gray-300 dark:placeholder-gray-700 text-gray-900 dark:text-white outline-none text-base focus:ring-2 ring-blue-300",
+              "bg-card px-3.5 py-2.5 border border-line rounded-xl placeholder-slate-400 text-slate-900 dark:text-white outline-none text-sm transition focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10",
               className
             )}
             {...register}
@@ -32,7 +32,7 @@ const Textbox = React.forwardRef(
           />
         </div>
         {error && (
-          <span className='text-xs text-[#f64949fe] mt-0.5 '>{error}</span>
+          <span className='text-xs text-rose-500 mt-0.5'>{error}</span>
         )}
       </div>
     );

@@ -9,7 +9,7 @@ import { ROLE_LABELS, roleOf } from "../utils/roles";
 import { ACCENT_PRESETS, applyAccent, applyTheme, isHex } from "../utils/theme";
 
 const Section = ({ title, children }) => (
-  <section className='bg-white dark:bg-[#1f1f1f] shadow-md rounded p-5 flex flex-col gap-4'>
+  <section className='card p-5 flex flex-col gap-4'>
     <h3 className='text-lg font-semibold text-gray-800'>{title}</h3>
     {children}
   </section>

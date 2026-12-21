@@ -1,15 +1,15 @@
 import jwt from "jsonwebtoken";
 
-// Browsers reject SameSite=None cookies that aren't Secure, and Secure
-// cookies need HTTPS. In development (http://localhost:3000 -> :8800,
-// which is same-site) use Lax; in production keep None + Secure for the
-// cross-site deployed client.
+// The client and API share one origin, so SameSite=Lax works everywhere.
+// Set COOKIE_SECURE=true once the site is served over HTTPS (Secure cookies
+// are never sent over plain http). For a client on a different site, set
+// CROSS_SITE_COOKIES=true (needs HTTPS; uses SameSite=None + Secure).
 export const authCookieOptions = () => {
-  const isDev = process.env.NODE_ENV === "development";
+  const crossSite = process.env.CROSS_SITE_COOKIES === "true";
   return {
     httpOnly: true,
-    secure: !isDev,
-    sameSite: isDev ? "lax" : "none",
+    secure: crossSite || process.env.COOKIE_SECURE === "true",
+    sameSite: crossSite ? "none" : "lax",
   };
 };
 

@@ -94,21 +94,21 @@ const Users = () => {
   }, [open]);
 
   const TableHeader = () => (
-    <thead className='border-b border-gray-300 dark:border-gray-600'>
-      <tr className='text-black dark:text-white  text-left'>
-        <th className='py-2'>Full Name</th>
-        <th className='py-2'>Title</th>
-        <th className='py-2'>Email</th>
-        <th className='py-2'>Job Role</th>
-        <th className='py-2'>Access</th>
-        <th className='py-2'>Team</th>
-        <th className='py-2'>Active</th>
+    <thead>
+      <tr>
+        <th>Full Name</th>
+        <th>Title</th>
+        <th>Email</th>
+        <th>Job Role</th>
+        <th>Access</th>
+        <th>Team</th>
+        <th>Active</th>
       </tr>
     </thead>
   );
 
   const TableRow = ({ user }) => (
-    <tr className='border-b border-gray-200 text-gray-600 hover:bg-gray-400/10'>
+    <tr className='text-slate-600'>
       <td className='p-2'>
         <div className='flex items-center gap-3'>
           <div className='w-9 h-9 rounded-full text-white flex items-center justify-center text-sm bg-blue-700'>

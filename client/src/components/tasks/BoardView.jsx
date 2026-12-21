@@ -51,14 +51,14 @@ const BoardView = ({ tasks = [] }) => {
                   ref={provided.innerRef}
                   {...provided.droppableProps}
                   className={clsx(
-                    "rounded-lg p-2 min-h-[12rem] transition-colors",
-                    snapshot.isDraggingOver ? "bg-blue-100/60" : "bg-gray-200/40"
+                    "rounded-2xl p-2.5 min-h-[12rem] transition-colors border border-dashed",
+                    snapshot.isDraggingOver ? "bg-blue-500/5 border-blue-400" : "bg-slate-200/40 dark:bg-white/[0.02] border-transparent"
                   )}
                 >
-                  <div className='flex items-center gap-2 px-2 pb-3'>
-                    <span className={clsx("w-3 h-3 rounded-full", TASK_TYPE[col.stage])} />
-                    <span className='font-semibold text-gray-700'>{t(col.key)}</span>
-                    <span className='text-sm text-gray-500'>{columnTasks.length}</span>
+                  <div className='flex items-center gap-2 px-2 pt-1 pb-3'>
+                    <span className={clsx("w-2.5 h-2.5 rounded-full", TASK_TYPE[col.stage])} />
+                    <span className='text-sm font-semibold text-slate-800'>{t(col.key)}</span>
+                    <span className='ml-auto chip bg-card border border-line text-slate-500'>{columnTasks.length}</span>
                   </div>
                   <div className='flex flex-col gap-3'>
                     {columnTasks.map((task, index) => (

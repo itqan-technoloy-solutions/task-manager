@@ -53,10 +53,10 @@ export default function NotificationPanel() {
     <>
       <Popover className='relative'>
         <Popover.Button className='inline-flex items-center outline-none'>
-          <div className='w-8 h-8 flex items-center justify-center text-gray-800 dark:text-white  relative'>
-            <IoIosNotificationsOutline className='text-2xl' />
+          <div className='icon-btn'>
+            <IoIosNotificationsOutline className='text-[22px]' />
             {data?.length > 0 && (
-              <span className='absolute text-center top-0 right-1 text-sm text-white font-semibold w-4 h-4 rounded-full bg-red-600'>
+              <span className='absolute top-1 right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#111625] text-white text-[10px] font-bold flex items-center justify-center'>
                 {data?.length}
               </span>
             )}
@@ -75,7 +75,7 @@ export default function NotificationPanel() {
           <Popover.Panel className='absolute -right-16 md:-right-2 z-10 mt-5 flex w-screen max-w-max  px-4'>
             {({ close }) =>
               data?.length > 0 && (
-                <div className='w-screen max-w-md flex-auto overflow-hidden rounded-3xl bg-white dark:bg-[#1f1f1f] text-sm leading-6 shadow-lg ring-1 ring-gray-900/5'>
+                <div className='w-screen max-w-md flex-auto overflow-hidden rounded-2xl bg-card border border-line text-sm leading-6 shadow-xl'>
                   <div className='p-4'>
                     {data?.slice(0, 5).map((item, index) => (
                       <div

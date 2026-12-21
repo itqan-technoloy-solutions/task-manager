@@ -116,7 +116,7 @@ const ProfileForm = ({ open, setOpen, employee }) => {
   return (
     <ModalWrapper open={open} setOpen={setOpen}>
       <form onSubmit={submit} className='flex flex-col gap-4'>
-        <Dialog.Title as='h2' className='text-base font-bold text-gray-900'>
+        <Dialog.Title as='h2' className='text-lg font-semibold text-slate-900 mb-1'>
           PAY SETTINGS — {employee?.name}
         </Dialog.Title>
         <Field label='Monthly base salary (USD)'>
@@ -166,16 +166,16 @@ const PaySettings = () => {
         <StatCard label='Monthly net (before bonuses)' value={money(monthly)} />
         <StatCard label='No salary set' value={employees.length - onPayroll.length} tone='text-amber-700' />
       </div>
-      <div className='bg-white dark:bg-[#1f1f1f] px-2 md:px-4 py-4 shadow-md rounded overflow-x-auto'>
+      <div className='card px-2 md:px-4 py-4 overflow-x-auto'>
         <table className='w-full'>
-          <thead className='border-b border-gray-300 text-left text-black'>
+          <thead>
             <tr>
-              <th className='py-2'>Employee</th>
-              <th className='py-2'>Role</th>
-              <th className='py-2 text-right'>Base salary</th>
-              <th className='py-2 text-right'>Allowances</th>
-              <th className='py-2 text-right'>Deductions</th>
-              <th className='py-2'>Paid by</th>
+              <th>Employee</th>
+              <th>Role</th>
+              <th className='text-right'>Base salary</th>
+              <th className='text-right'>Allowances</th>
+              <th className='text-right'>Deductions</th>
+              <th>Paid by</th>
               <th />
             </tr>
           </thead>
@@ -184,19 +184,19 @@ const PaySettings = () => {
               const p = e.profile;
               return (
                 <tr key={e._id} className={clsx("border-b border-gray-200 text-gray-600", p && !p.active && "opacity-50")}>
-                  <td className='py-2'>
+                  <td className='py-3'>
                     <p className='text-black'>{e.name}</p>
                     <p className='text-xs'>{e.title}</p>
                   </td>
-                  <td className='py-2 text-sm'>{ROLE_LABELS[e.accessRole]}</td>
-                  <td className='py-2 text-right'>{p ? money(p.baseSalary) : <span className='text-amber-700 text-sm'>Not set</span>}</td>
-                  <td className='py-2 text-right text-emerald-700'>{p ? money(sum(p.allowances)) : "—"}</td>
-                  <td className='py-2 text-right text-rose-700'>{p ? money(sum(p.deductions)) : "—"}</td>
-                  <td className='py-2 text-sm capitalize'>
+                  <td className='py-3 text-sm'>{ROLE_LABELS[e.accessRole]}</td>
+                  <td className='py-3 text-right'>{p ? money(p.baseSalary) : <span className='text-amber-700 text-sm'>Not set</span>}</td>
+                  <td className='py-3 text-right text-emerald-700'>{p ? money(sum(p.allowances)) : "—"}</td>
+                  <td className='py-3 text-right text-rose-700'>{p ? money(sum(p.deductions)) : "—"}</td>
+                  <td className='py-3 text-sm capitalize'>
                     {p ? p.paymentMethod : "—"}
                     {p && !p.active && " (excluded)"}
                   </td>
-                  <td className='py-2 text-right'>
+                  <td className='py-3 text-right'>
                     <button
                       className='text-blue-600 font-semibold text-sm'
                       onClick={() => {
@@ -240,7 +240,7 @@ const NewRun = ({ open, setOpen }) => {
   return (
     <ModalWrapper open={open} setOpen={setOpen}>
       <form onSubmit={submit} className='flex flex-col gap-4'>
-        <Dialog.Title as='h2' className='text-base font-bold text-gray-900'>NEW PAYROLL</Dialog.Title>
+        <Dialog.Title as='h2' className='text-lg font-semibold text-slate-900 mb-1'>NEW PAYROLL</Dialog.Title>
         <Field label='Month' hint='Everyone with a salary under Pay settings is included. You can adjust bonuses before submitting.'>
           <input type='month' className={inputClass} value={period} onChange={(e) => setPeriod(e.target.value)} />
         </Field>
@@ -276,31 +276,31 @@ const Runs = () => {
       {runs.length === 0 ? (
         <Empty>No payroll yet. Set salaries under Pay settings, then create a payroll for a month.</Empty>
       ) : (
-        <div className='bg-white dark:bg-[#1f1f1f] px-2 md:px-4 py-4 shadow-md rounded overflow-x-auto'>
+        <div className='card px-2 md:px-4 py-4 overflow-x-auto'>
           <table className='w-full'>
-            <thead className='border-b border-gray-300 text-left text-black'>
+            <thead>
               <tr>
-                <th className='py-2'>Month</th>
-                <th className='py-2'>Status</th>
-                <th className='py-2 text-center'>Employees</th>
-                <th className='py-2 text-right'>Gross</th>
-                <th className='py-2 text-right'>Net pay</th>
-                <th className='py-2'>Paid on</th>
+                <th>Month</th>
+                <th>Status</th>
+                <th className='text-center'>Employees</th>
+                <th className='text-right'>Gross</th>
+                <th className='text-right'>Net pay</th>
+                <th>Paid on</th>
               </tr>
             </thead>
             <tbody>
               {runs.map((r) => (
-                <tr key={r._id} className='border-b border-gray-200 text-gray-600 hover:bg-gray-300/10'>
-                  <td className='py-2'>
+                <tr key={r._id} className='text-slate-600'>
+                  <td className='py-3'>
                     <Link to={`/payroll/${r._id}`} className='text-black font-medium hover:underline'>
                       {periodLabel(r.period)}
                     </Link>
                   </td>
-                  <td className='py-2'><RunStatus status={r.status} /></td>
-                  <td className='py-2 text-center'>{r.employees}</td>
-                  <td className='py-2 text-right'>{money(r.totals.gross)}</td>
-                  <td className='py-2 text-right font-semibold text-black'>{money(r.totals.net)}</td>
-                  <td className='py-2 text-sm'>{r.paid?.at ? moment(r.paid.at).format("D MMM YYYY") : "—"}</td>
+                  <td className='py-3'><RunStatus status={r.status} /></td>
+                  <td className='py-3 text-center'>{r.employees}</td>
+                  <td className='py-3 text-right'>{money(r.totals.gross)}</td>
+                  <td className='py-3 text-right font-semibold text-black'>{money(r.totals.net)}</td>
+                  <td className='py-3 text-sm'>{r.paid?.at ? moment(r.paid.at).format("D MMM YYYY") : "—"}</td>
                 </tr>
               ))}
             </tbody>

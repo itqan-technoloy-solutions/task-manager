@@ -19,8 +19,8 @@ import { isAdminRoute, protectRoute, requireRole } from "../middleware/authMiddl
 const router = express.Router();
 router.use(protectRoute);
 
-// Everyone: their own payslips.
-router.get("/my-payslips", getMyPayslips);
+// Own payslips: everyone except managers, who see no pay information.
+router.get("/my-payslips", requireRole("admin", "staff", "finance"), getMyPayslips);
 
 // Admin and finance manage payroll; only an admin approves.
 const payroll = requireRole("admin", "finance");

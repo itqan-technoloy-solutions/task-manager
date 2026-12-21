@@ -59,7 +59,7 @@ const Compose = ({ open, setOpen, mode, mailEnabled, replyTo }) => {
   return (
     <ModalWrapper open={open} setOpen={setOpen}>
       <form onSubmit={submit} className='flex flex-col gap-4'>
-        <Dialog.Title as='h2' className='text-base font-bold text-gray-900'>
+        <Dialog.Title as='h2' className='text-lg font-semibold text-slate-900 mb-1'>
           {mode === "direct" ? "NEW MESSAGE" : "MESSAGE MANY PEOPLE"}
         </Dialog.Title>
 
@@ -186,7 +186,7 @@ const Messages = () => {
       ) : messages.length === 0 ? (
         <Empty>{box === "inbox" ? "No messages yet." : "You have not sent any messages."}</Empty>
       ) : (
-        <ul className='bg-white dark:bg-[#1f1f1f] shadow-md rounded divide-y divide-gray-100'>
+        <ul className='card divide-y divide-gray-100'>
           {messages.map((m) => {
             const other = box === "inbox" ? m.sender : m.receiver;
             const isOpen = openId === m._id;

@@ -267,6 +267,19 @@ const updateUserProfile = asyncHandler(async (req, res) => {
   if (bio !== undefined) user.bio = bio;
 
   if (isAdmin) {
+    // Only an admin can change an email address (it is also the login).
+    if (req.body.email !== undefined) {
+      const email = String(req.body.email).toLowerCase().trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ status: false, message: "Enter a valid email address." });
+      }
+      if (email !== user.email) {
+        if (await User.exists({ email, _id: { $ne: user._id } })) {
+          return res.status(400).json({ status: false, message: "Another user already has this email address." });
+        }
+        user.email = email;
+      }
+    }
     if (role) user.role = role;
     if (accessRole) {
       if (!ACCESS_ROLES.includes(accessRole)) {

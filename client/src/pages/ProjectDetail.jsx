@@ -29,11 +29,11 @@ import { isAdmin, roleOf } from "../utils/roles";
 import { ProjectForm } from "./Projects";
 
 const SEGMENTS = [
-  { key: "pendingReview", label: "Pending review", color: "#f59e0b" },
-  { key: "todo", label: "To do", color: "#2563eb" },
-  { key: "inProgress", label: "In progress", color: "#ca8a04" },
-  { key: "awaitingAcceptance", label: "Awaiting acceptance", color: "#0ea5e9" },
-  { key: "accepted", label: "Accepted", color: "#16a34a" },
+  { key: "pendingReview", label: "Pending review", color: "#cbd5e1" },
+  { key: "todo", label: "To do", color: "#8b5cf6" },
+  { key: "inProgress", label: "In progress", color: "#f59e0b" },
+  { key: "awaitingAcceptance", label: "Awaiting acceptance", color: "#38bdf8" },
+  { key: "accepted", label: "Accepted", color: "#10b981" },
 ];
 
 const ProjectDetail = () => {
@@ -156,31 +156,31 @@ const ProjectDetail = () => {
             ) : (
               <div className='overflow-x-auto'>
                 <table className='w-full'>
-                  <thead className='border-b border-gray-300 text-left'>
+                  <thead>
                     <tr>
-                      <th className='py-2'>Task</th>
-                      <th className='py-2'>Stage</th>
-                      <th className='py-2'>Assigned to</th>
-                      <th className='py-2'>Due</th>
+                      <th>Task</th>
+                      <th>Stage</th>
+                      <th>Assigned to</th>
+                      <th>Due</th>
                     </tr>
                   </thead>
                   <tbody>
                     {project.tasks.map((t) => (
-                      <tr key={t._id} className='border-b border-gray-200 text-gray-600'>
-                        <td className='py-2 pr-2'>
+                      <tr key={t._id} className='text-slate-600'>
+                        <td className='py-3 pr-2'>
                           <Link to={`/task/${t._id}`} className='text-black hover:underline'>
                             {t.title}
                           </Link>
                           <WorkflowBadge task={t} className='ml-2' />
                         </td>
-                        <td className='py-2'>
+                        <td className='py-3'>
                           <span className='flex items-center gap-2 capitalize'>
                             <span className={`w-3 h-3 rounded-full ${TASK_TYPE[t.stage]}`} />
                             {t.stage}
                           </span>
                         </td>
-                        <td className='py-2 text-sm'>{t.team.map((m) => m.name).join(", ")}</td>
-                        <td className='py-2 text-sm'>{t.dueDate ? moment(t.dueDate).format("D MMM") : "—"}</td>
+                        <td className='py-3 text-sm'>{t.team.map((m) => m.name).join(", ")}</td>
+                        <td className='py-3 text-sm'>{t.dueDate ? moment(t.dueDate).format("D MMM") : "—"}</td>
                       </tr>
                     ))}
                   </tbody>

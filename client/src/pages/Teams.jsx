@@ -71,7 +71,7 @@ const TeamForm = ({ open, setOpen, team }) => {
   return (
     <ModalWrapper open={open} setOpen={setOpen}>
       <form onSubmit={submit} className='flex flex-col gap-4'>
-        <Dialog.Title as='h2' className='text-base font-bold text-gray-900'>
+        <Dialog.Title as='h2' className='text-lg font-semibold text-slate-900 mb-1'>
           {team ? "EDIT TEAM" : "NEW TEAM"}
         </Dialog.Title>
 
@@ -153,7 +153,7 @@ const TeamForm = ({ open, setOpen, team }) => {
 };
 
 const TeamCard = ({ team, admin, onEdit, onDelete }) => (
-  <div className='bg-white dark:bg-[#1f1f1f] shadow-md rounded p-5 flex flex-col gap-4'>
+  <div className='card p-5 flex flex-col gap-4'>
     <div className='flex justify-between gap-4'>
       <div>
         <h3 className='text-lg font-semibold text-gray-900'>{team.name}</h3>

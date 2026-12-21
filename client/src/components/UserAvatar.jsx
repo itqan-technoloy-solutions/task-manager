@@ -35,8 +35,8 @@ const UserAvatar = () => {
       <div className=''>
         <Menu as='div' className='relative inline-block text-left'>
           <div>
-            <Menu.Button className='w-10 h-10 2xl:w-12 2xl:h-12 items-center justify-center rounded-full bg-blue-600'>
-              <span className='text-white font-semibold'>
+            <Menu.Button className='ml-1 w-10 h-10 grid place-items-center rounded-full bg-gradient-to-br from-blue-400 to-blue-700 ring-4 ring-blue-500/10 hover:ring-blue-500/25 transition'>
+              <span className='text-white text-sm font-semibold'>
                 {getInitials(user?.name)}
               </span>
             </Menu.Button>
@@ -51,7 +51,7 @@ const UserAvatar = () => {
             leaveFrom='transform opacity-100 scale-100'
             leaveTo='transform opacity-0 scale-95'
           >
-            <Menu.Items className='absolute right-0 mt-2 w-56 origin-top-right divide-y divide-gray-100 rounded-md bg-white dark:bg-[#1f1f1f] shadow-2xl ring-1 ring-black/5 focus:outline-none'>
+            <Menu.Items className='absolute right-0 mt-2 w-56 origin-top-right divide-y divide-gray-100 rounded-2xl bg-card border border-line shadow-xl focus:outline-none'>
               <div className='p-4'>
                 <Menu.Item>
                   {({ active }) => (

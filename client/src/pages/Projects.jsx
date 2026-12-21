@@ -73,7 +73,7 @@ export const ProjectForm = ({ open, setOpen, project }) => {
   return (
     <ModalWrapper open={open} setOpen={setOpen}>
       <form onSubmit={submit} className='flex flex-col gap-4'>
-        <Dialog.Title as='h2' className='text-base font-bold text-gray-900'>
+        <Dialog.Title as='h2' className='text-lg font-semibold text-slate-900 mb-1'>
           {project ? "EDIT PROJECT" : "NEW PROJECT"}
         </Dialog.Title>
         <Field label='Name'>
@@ -135,7 +135,7 @@ export const ProjectForm = ({ open, setOpen, project }) => {
 const ProjectCard = ({ project, admin, onEdit, onDelete }) => {
   const p = project.progress;
   return (
-    <div className='bg-white dark:bg-[#1f1f1f] shadow-md rounded p-5 flex flex-col gap-3'>
+    <div className='card p-5 flex flex-col gap-3'>
       <div className='flex items-start justify-between gap-3'>
         <div>
           <Link to={`/projects/${project._id}`} className='text-lg font-semibold text-gray-900 hover:underline'>

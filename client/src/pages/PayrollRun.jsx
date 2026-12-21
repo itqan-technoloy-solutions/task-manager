@@ -48,7 +48,7 @@ const AdjustItem = ({ open, setOpen, runId, item }) => {
   return (
     <ModalWrapper open={open} setOpen={setOpen}>
       <form onSubmit={submit} className='flex flex-col gap-4'>
-        <Dialog.Title as='h2' className='text-base font-bold text-gray-900'>
+        <Dialog.Title as='h2' className='text-lg font-semibold text-slate-900 mb-1'>
           ADJUST — {item?.name}
         </Dialog.Title>
         <p className='text-sm text-gray-500'>Applies to this month only. Regular pay is changed under Pay settings.</p>
@@ -81,7 +81,7 @@ const ReturnRun = ({ open, setOpen, onConfirm, busy }) => {
         }}
         className='flex flex-col gap-4'
       >
-        <Dialog.Title as='h2' className='text-base font-bold text-gray-900'>RETURN PAYROLL</Dialog.Title>
+        <Dialog.Title as='h2' className='text-lg font-semibold text-slate-900 mb-1'>RETURN PAYROLL</Dialog.Title>
         <Field label='What needs to change?'>
           <textarea rows={3} className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
@@ -102,7 +102,7 @@ const PayRun = ({ open, setOpen, onConfirm, busy, total }) => {
         }}
         className='flex flex-col gap-4'
       >
-        <Dialog.Title as='h2' className='text-base font-bold text-gray-900'>MARK AS PAID</Dialog.Title>
+        <Dialog.Title as='h2' className='text-lg font-semibold text-slate-900 mb-1'>MARK AS PAID</Dialog.Title>
         <p className='text-sm text-gray-600'>
           This books {money(total)} as a <b>Salaries</b> expense in Finance and makes the payslips visible to employees.
           It can&apos;t be undone.
@@ -206,7 +206,7 @@ const PayrollRun = () => {
       </div>
 
       {/* Workflow */}
-      <div className='bg-white dark:bg-[#1f1f1f] shadow-md rounded p-4 flex flex-col gap-3'>
+      <div className='card p-4 flex flex-col gap-3'>
         <Step label='Created' step={{ at: run.createdAt, by: run.createdBy }} />
         {run.status === "draft" && run.returned?.at && <Step label='Returned' step={run.returned} />}
         <Step label='Submitted' step={run.submitted} />
@@ -265,41 +265,41 @@ const PayrollRun = () => {
       </div>
 
       {/* Employees */}
-      <div className='bg-white dark:bg-[#1f1f1f] px-2 md:px-4 py-4 shadow-md rounded overflow-x-auto'>
+      <div className='card px-2 md:px-4 py-4 overflow-x-auto'>
         {run.items.length === 0 ? (
           <Empty>No employees in this payroll.</Empty>
         ) : (
           <table className='w-full'>
-            <thead className='border-b border-gray-300 text-left text-black'>
+            <thead>
               <tr>
-                <th className='py-2'>Employee</th>
-                <th className='py-2 text-right'>Base</th>
-                <th className='py-2 text-right'>Allowances</th>
-                <th className='py-2 text-right'>Bonus</th>
-                <th className='py-2 text-right'>Deductions</th>
-                <th className='py-2 text-right'>Net pay</th>
-                <th className='py-2'>Paid by</th>
+                <th>Employee</th>
+                <th className='text-right'>Base</th>
+                <th className='text-right'>Allowances</th>
+                <th className='text-right'>Bonus</th>
+                <th className='text-right'>Deductions</th>
+                <th className='text-right'>Net pay</th>
+                <th>Paid by</th>
                 <th />
               </tr>
             </thead>
             <tbody>
               {run.items.map((item) => (
-                <tr key={item._id} className='border-b border-gray-200 text-gray-600'>
-                  <td className='py-2'>
+                <tr key={item._id} className='text-slate-600'>
+                  <td className='py-3'>
                     <p className='text-black'>{item.name}</p>
                     <p className='text-xs'>{item.title}</p>
                     {item.note && <p className='text-xs italic'>{item.note}</p>}
                   </td>
-                  <td className='py-2 text-right'>{money(item.baseSalary)}</td>
-                  <td className='py-2 text-right'>{money(sum(item.allowances))}</td>
-                  <td className='py-2 text-right text-emerald-700'>{item.bonus ? money(item.bonus) : "—"}</td>
-                  <td className='py-2 text-right text-rose-700'>{money(item.totalDeductions)}</td>
-                  <td className='py-2 text-right font-semibold text-black'>{money(item.net)}</td>
-                  <td className='py-2 text-sm capitalize'>
+                  <td className='py-3 text-right'>{money(item.baseSalary)}</td>
+                  <td className='py-3 text-right'>{money(sum(item.allowances))}</td>
+                  <td className='py-3 text-right text-emerald-700'>{item.bonus ? money(item.bonus) : "—"}</td>
+                  <td className='py-3 text-right text-rose-700'>{money(item.totalDeductions)}</td>
+                  <td className='py-3 text-right font-semibold text-black'>{money(item.net)}</td>
+                  <td className='py-3 text-sm capitalize'>
                     {item.paymentMethod}
                     {item.accountNumber && <span className='block text-xs normal-case'>{item.accountNumber}</span>}
                   </td>
-                  <td className='py-2 text-right whitespace-nowrap'>
+                  <td className='py-3 text-right whitespace-nowrap'>
                     {draft && (
                       <>
                         <button className='text-blue-600 font-semibold text-sm mr-3' onClick={() => setAdjusting(item)}>

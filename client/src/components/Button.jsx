@@ -12,10 +12,7 @@ const Button = ({
     <button
       type={type || "button"}
       disabled={disabled}
-      className={clsx(
-        "px-3 py-2 outline-none rounded disabled:opacity-50 disabled:cursor-not-allowed",
-        className
-      )}
+      className={clsx("btn outline-none hover:brightness-105", className)}
       onClick={onClick}
     >
       <span>{label}</span>

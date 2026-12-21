@@ -179,8 +179,17 @@ const createTask = asyncHandler(async (req, res) => {
 
   await linkUsersToTask(team, task._id);
 
-  if (isAdmin) await notify(team, text, task);
-  else await notify(await adminIds(), text, task);
+  if (isAdmin) {
+    await notify(team, text, task);
+  } else {
+    await notify(await adminIds(), text, task);
+    // Tell the assignees straight away; they can start once it is approved.
+    await notify(
+      team,
+      `${req.user.name || "Your manager"} assigned you a new task "${task.title}". It is waiting for admin approval - you can start as soon as it is approved.`,
+      task
+    );
+  }
 
   res.status(200).json({
     status: true,

@@ -50,7 +50,7 @@ const ClientForm = ({ open, setOpen, client }) => {
   return (
     <ModalWrapper open={open} setOpen={setOpen}>
       <form onSubmit={submit} className='flex flex-col gap-4'>
-        <Dialog.Title as='h2' className='text-base font-bold text-gray-900'>
+        <Dialog.Title as='h2' className='text-lg font-semibold text-slate-900 mb-1'>
           {client ? "EDIT CLIENT" : "NEW CLIENT"}
         </Dialog.Title>
         {FIELDS.map(([key, label]) => (
@@ -119,33 +119,33 @@ const Clients = () => {
       ) : clients.length === 0 ? (
         <Empty>No clients yet.</Empty>
       ) : (
-        <div className='bg-white dark:bg-[#1f1f1f] px-2 md:px-4 py-4 shadow-md rounded overflow-x-auto'>
+        <div className='card px-2 md:px-4 py-4 overflow-x-auto'>
           <table className='w-full'>
-            <thead className='border-b border-gray-300 text-left text-black'>
+            <thead>
               <tr>
-                <th className='py-2'>Name</th>
-                <th className='py-2'>Contact</th>
-                <th className='py-2 text-center'>Projects</th>
-                <th className='py-2 text-right'>Income</th>
-                <th className='py-2 text-right'>Expense</th>
+                <th>Name</th>
+                <th>Contact</th>
+                <th className='text-center'>Projects</th>
+                <th className='text-right'>Income</th>
+                <th className='text-right'>Expense</th>
                 <th />
               </tr>
             </thead>
             <tbody>
               {clients.map((c) => (
-                <tr key={c._id} className='border-b border-gray-200 text-gray-600 hover:bg-gray-300/10'>
-                  <td className='py-2'>
+                <tr key={c._id} className='text-slate-600'>
+                  <td className='py-3'>
                     <p className='text-black font-medium'>{c.name}</p>
                     {c.company && <p className='text-xs'>{c.company}</p>}
                   </td>
-                  <td className='py-2 text-sm'>
+                  <td className='py-3 text-sm'>
                     {c.email && <p>{c.email}</p>}
                     {c.phone && <p>{c.phone}</p>}
                   </td>
-                  <td className='py-2 text-center'>{c.projectCount}</td>
-                  <td className='py-2 text-right text-emerald-700'>{money(c.income)}</td>
-                  <td className='py-2 text-right text-rose-700'>{money(c.expense)}</td>
-                  <td className='py-2'>
+                  <td className='py-3 text-center'>{c.projectCount}</td>
+                  <td className='py-3 text-right text-emerald-700'>{money(c.income)}</td>
+                  <td className='py-3 text-right text-rose-700'>{money(c.expense)}</td>
+                  <td className='py-3'>
                     <div className='flex gap-4 justify-end text-sm font-semibold'>
                       <button className='text-blue-600' onClick={() => onEdit(c)}>Edit</button>
                       <button

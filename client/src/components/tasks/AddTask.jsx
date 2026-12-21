@@ -150,7 +150,7 @@ const AddTask = ({ open, setOpen, task }) => {
         <form onSubmit={handleSubmit(handleOnSubmit)}>
           <Dialog.Title
             as='h2'
-            className='text-base font-bold leading-6 text-gray-900 mb-4'
+            className='text-lg font-semibold text-slate-900 mb-4'
           >
             {task ? "UPDATE TASK" : "ADD TASK"}
           </Dialog.Title>

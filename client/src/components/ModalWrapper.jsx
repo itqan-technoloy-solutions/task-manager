@@ -8,7 +8,7 @@ const ModalWrapper = ({ open, setOpen, children }) => {
     <Transition.Root show={open} as={Fragment}>
       <Dialog
         as='div'
-        className='relative z-10 w-full'
+        className='relative z-50 w-full'
         initialFocus={cancelButtonRef}
         onClose={() => setOpen(false)}
       >
@@ -21,7 +21,7 @@ const ModalWrapper = ({ open, setOpen, children }) => {
           leaveFrom='opacity-100'
           leaveTo='opacity-0'
         >
-          <div className='fixed inset-0 bg-black bg-opacity-60 transition-opacity' />
+          <div className='fixed inset-0 bg-slate-950/50 backdrop-blur-sm transition-opacity' />
         </Transition.Child>
 
         <div className='fixed inset-0 z-10 w-screen overflow-y-auto'>

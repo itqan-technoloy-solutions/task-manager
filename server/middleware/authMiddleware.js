@@ -20,7 +20,7 @@ const protectRoute = asyncHandler(async (req, res, next) => {
   }
 
   const user = await User.findById(decodedToken.userId).select(
-    "email accessRole isAdmin isActive team"
+    "name email accessRole isAdmin isActive team"
   );
   if (!user || !user.isActive) return unauthorized(res);
 
@@ -29,6 +29,7 @@ const protectRoute = asyncHandler(async (req, res, next) => {
 
   req.user = {
     userId: String(user._id),
+    name: user.name,
     email: user.email,
     accessRole,
     isAdmin: accessRole === "admin",

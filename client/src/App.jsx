@@ -55,16 +55,16 @@ function Layout() {
 
   return user ? (
     <div className='w-full h-screen flex flex-col md:flex-row'>
-      <div className='w-1/5 h-screen bg-white dark:bg-[#1f1f1f] sticky top-0 hidden md:block'>
+      <aside className='w-64 shrink-0 h-screen sticky top-0 hidden md:block'>
         <Sidebar />
-      </div>
+      </aside>
 
       <MobileSidebar />
 
-      <div className='flex-1 overflow-y-auto'>
+      <div className='flex-1 min-w-0 overflow-y-auto'>
         <Navbar />
 
-        <div className='p-4 2xl:px-10'>
+        <div key={location.pathname} className='animate-fade-up w-full max-w-[1600px] mx-auto px-4 md:px-8 py-6'>
           <Outlet />
         </div>
       </div>
@@ -98,23 +98,19 @@ const MobileSidebar = () => {
         {(ref) => (
           <div
             ref={(node) => (mobileMenuRef.current = node)}
-            className={`md:hidden w-full h-full bg-black/40 transition-transform duration-700 transform
+            className={`md:hidden fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-sm transition-transform duration-300 transform
              ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
             onClick={() => closeSidebar()}
           >
-            <div className='bg-white w-3/4 h-full'>
-              <div className='w-full flex justify-end px-5 pt-5'>
-                <button
-                  onClick={() => closeSidebar()}
-                  className='flex justify-end items-end'
-                >
-                  <IoMdClose size={25} />
-                </button>
-              </div>
-
-              <div className='-mt-10'>
-                <Sidebar />
-              </div>
+            <div className='relative w-72 max-w-[85%] h-full shadow-2xl' onClick={(e) => e.stopPropagation()}>
+              <button
+                onClick={() => closeSidebar()}
+                aria-label='Close menu'
+                className='absolute z-10 right-3 top-6 text-slate-400 hover:text-white'
+              >
+                <IoMdClose size={22} />
+              </button>
+              <Sidebar />
             </div>
           </div>
         )}
@@ -126,7 +122,7 @@ const MobileSidebar = () => {
 const App = () => {
   return (
     <main>
-      <div className='w-full min-h-screen bg-[#f3f4f6] dark:bg-[#0d0d0df4]'>
+      <div className='w-full min-h-screen bg-page'>
         <Routes>
           <Route element={<Layout />}>
             <Route index path='/' element={<Navigate to='/dashboard' />} />
@@ -164,7 +160,10 @@ const App = () => {
             <Route path='/projects/:id' element={<ProjectDetail />} />
             <Route path='/messages' element={<Messages />} />
             <Route path='/settings' element={<Settings />} />
-            <Route path='/payslips' element={<Payslips />} />
+            <Route
+              path='/payslips'
+              element={<RequireRole roles={["admin", "staff", "finance"]}><Payslips /></RequireRole>}
+            />
             <Route
               path='/clients'
               element={<RequireRole roles={["admin", "finance"]}><Clients /></RequireRole>}

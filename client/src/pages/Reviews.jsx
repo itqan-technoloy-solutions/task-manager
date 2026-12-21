@@ -33,7 +33,7 @@ const Queue = ({ queue, onAction }) => {
   const tasks = data?.tasks || [];
 
   return (
-    <section className='bg-white dark:bg-[#1f1f1f] px-2 md:px-4 py-4 shadow-md rounded'>
+    <section className='card px-2 md:px-4 py-4'>
       <div className='flex items-baseline gap-3'>
         <h3 className='text-lg font-semibold text-gray-800'>{queue.title}</h3>
         <span className='px-2 rounded-full bg-gray-100 text-sm text-gray-700'>
@@ -49,13 +49,13 @@ const Queue = ({ queue, onAction }) => {
       ) : (
         <div className='overflow-x-auto'>
           <table className='w-full'>
-            <thead className='border-b border-gray-300 text-left text-black'>
+            <thead>
               <tr>
-                <th className='py-2'>Task</th>
-                <th className='py-2'>Priority</th>
-                <th className='py-2'>Created by</th>
-                <th className='py-2'>Assigned to</th>
-                <th className='py-2'>Updated</th>
+                <th>Task</th>
+                <th>Priority</th>
+                <th>Created by</th>
+                <th>Assigned to</th>
+                <th>Updated</th>
                 <th />
               </tr>
             </thead>
@@ -65,7 +65,7 @@ const Queue = ({ queue, onAction }) => {
                   key={task._id}
                   className='border-b border-gray-200 text-gray-600 hover:bg-gray-300/10'
                 >
-                  <td className='py-2 pr-2'>
+                  <td className='py-3 pr-2'>
                     <Link
                       to={`/task/${task._id}`}
                       className='text-black hover:underline line-clamp-2'
@@ -76,8 +76,8 @@ const Queue = ({ queue, onAction }) => {
                   <td className={clsx("py-2 capitalize", PRIOTITYSTYELS[task.priority])}>
                     {task.priority}
                   </td>
-                  <td className='py-2'>{task.createdBy?.name || "—"}</td>
-                  <td className='py-2'>
+                  <td className='py-3'>{task.createdBy?.name || "—"}</td>
+                  <td className='py-3'>
                     <div className='flex'>
                       {task.team?.map((m, i) => (
                         <div
@@ -92,8 +92,8 @@ const Queue = ({ queue, onAction }) => {
                       ))}
                     </div>
                   </td>
-                  <td className='py-2 text-sm'>{moment(task.updatedAt).fromNow()}</td>
-                  <td className='py-2'>
+                  <td className='py-3 text-sm'>{moment(task.updatedAt).fromNow()}</td>
+                  <td className='py-3'>
                     <div className='flex gap-3 justify-end'>
                       {queue.actions.map((a) => (
                         <Button

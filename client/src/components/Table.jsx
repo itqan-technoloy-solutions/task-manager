@@ -57,20 +57,20 @@ const Table = ({ tasks }) => {
   };
 
   const TableHeader = () => (
-    <thead className='w-full border-b border-gray-300 dark:border-gray-600'>
+    <thead>
       <tr className='w-full text-black dark:text-white  text-left'>
-        <th className='py-2'>Task Title</th>
-        <th className='py-2'>Priority</th>
-        <th className='py-2 line-clamp-1'>Created At</th>
-        <th className='py-2'>Assets</th>
-        <th className='py-2'>Team</th>
+        <th>Task Title</th>
+        <th>Priority</th>
+        <th className='line-clamp-1'>Created At</th>
+        <th>Assets</th>
+        <th>Team</th>
       </tr>
     </thead>
   );
 
   const TableRow = ({ task }) => (
-    <tr className='border-b border-gray-200 text-gray-600 hover:bg-gray-300/10'>
-      <td className='py-2'>
+    <tr className='text-slate-600'>
+      <td className='py-3'>
         <Link to={`/task/${task._id}`}>
           <div className='flex items-center gap-2'>
             <TaskColor className={TASK_TYPE[task.stage]} />
@@ -82,7 +82,7 @@ const Table = ({ tasks }) => {
         <WorkflowBadge task={task} className='ml-6' />
       </td>
 
-      <td className='py-2'>
+      <td className='py-3'>
         <div className={"flex gap-1 items-center"}>
           <span className={clsx("text-lg", PRIOTITYSTYELS[task?.priority])}>
             {ICONS[task?.priority]}
@@ -93,13 +93,13 @@ const Table = ({ tasks }) => {
         </div>
       </td>
 
-      <td className='py-2'>
+      <td className='py-3'>
         <span className='text-sm text-gray-600'>
           {formatDate(new Date(task?.date))}
         </span>
       </td>
 
-      <td className='py-2'>
+      <td className='py-3'>
         <TaskAssets
           activities={task?.activities?.length}
           subTasks={task?.subTasks}
@@ -107,7 +107,7 @@ const Table = ({ tasks }) => {
         />
       </td>
 
-      <td className='py-2'>
+      <td className='py-3'>
         <div className='flex'>
           {task?.team?.map((m, index) => (
             <div
@@ -123,7 +123,7 @@ const Table = ({ tasks }) => {
         </div>
       </td>
 
-      <td className='py-2 flex gap-2 md:gap-4 justify-end'>
+      <td className='py-3 flex gap-2 md:gap-4 justify-end'>
         {canEditTask(user, task) && (
           <Button
             className='text-blue-600 hover:text-blue-500 sm:px-0 text-sm md:text-base'
@@ -147,7 +147,7 @@ const Table = ({ tasks }) => {
 
   return (
     <>
-      <div className='bg-white  px-2 md:px-4 pt-4 pb-9 shadow-md rounded'>
+      <div className='card px-2 md:px-4 pt-4 pb-9'>
         <div className='overflow-x-auto'>
           <table className='w-full '>
             <TableHeader />

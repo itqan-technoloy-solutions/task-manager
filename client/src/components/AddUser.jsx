@@ -45,6 +45,7 @@ const AddUser = ({ open, setOpen, userData }) => {
   const handleOnSubmit = async (data) => {
     const payload = { ...data, team: data.team || null };
     if (!admin) {
+      delete payload.email;
       delete payload.accessRole;
       delete payload.team;
       delete payload.role;
@@ -53,6 +54,9 @@ const AddUser = ({ open, setOpen, userData }) => {
       if (!isNew) {
         const res = await updateUser({ ...payload, _id: userData._id }).unwrap();
         toast.success(res?.message);
+        if (admin && payload.email && payload.email.toLowerCase().trim() !== userData.email) {
+          toast.info(`${res?.user?.name || "The user"} now signs in with ${res?.user?.email}.`);
+        }
         if (userData?._id === user?._id) {
           dispatch(setCredentials({ ...res?.user }));
         }
@@ -69,7 +73,7 @@ const AddUser = ({ open, setOpen, userData }) => {
   return (
     <ModalWrapper open={open} setOpen={setOpen}>
       <form onSubmit={handleSubmit(handleOnSubmit)}>
-        <Dialog.Title as='h2' className='text-base font-bold leading-6 text-gray-900 mb-4'>
+        <Dialog.Title as='h2' className='text-lg font-semibold text-slate-900 mb-4'>
           {isNew ? "ADD NEW USER" : "UPDATE PROFILE"}
         </Dialog.Title>
         <div className='mt-2 flex flex-col gap-5'>
@@ -93,11 +97,11 @@ const AddUser = ({ open, setOpen, userData }) => {
             placeholder='Email Address'
             type='email'
             name='email'
-            label={isNew ? "Email Address" : "Email Address (cannot be changed)"}
+            label={isNew || admin ? "Email Address" : "Email Address (only an admin can change it)"}
             className='w-full rounded disabled:text-gray-500'
             register={register("email", {
               required: "Email Address is required!",
-              disabled: !isNew,
+              disabled: !isNew && !admin,
             })}
             error={errors.email?.message}
           />

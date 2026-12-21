@@ -16,7 +16,7 @@ import { Empty, Field, Panel, ProgressBar, StatCard, inputClass, money } from ".
 import { useGetReportQuery } from "../redux/slices/api/businessApiSlice";
 import { useT } from "../utils/i18n";
 
-const STAGE_COLORS = { todo: "#2563eb", "in progress": "#ca8a04", completed: "#16a34a" };
+const STAGE_COLORS = { todo: "#8b5cf6", "in progress": "#f59e0b", completed: "#10b981" };
 
 // Rows for the export files, built from the same data the page shows.
 const exportTables = (report) => {
@@ -165,8 +165,8 @@ const Reports = () => {
           <Field label='To' className='w-40'>
             <input type='date' className={inputClass} value={range.dateTo} onChange={(e) => setRange((r) => ({ ...r, dateTo: e.target.value }))} />
           </Field>
-          <Button label={exporting === "pdf" ? "Exporting..." : "Export PDF"} disabled={!report || !!exporting} onClick={() => run("pdf")} className='bg-rose-600 text-white text-sm font-semibold' />
-          <Button label={exporting === "xlsx" ? "Exporting..." : "Export Excel"} disabled={!report || !!exporting} onClick={() => run("xlsx")} className='bg-emerald-600 text-white text-sm font-semibold' />
+          <Button label={exporting === "pdf" ? "Exporting..." : "Export PDF"} disabled={!report || !!exporting} onClick={() => run("pdf")} className='btn-ghost' />
+          <Button label={exporting === "xlsx" ? "Exporting..." : "Export Excel"} disabled={!report || !!exporting} onClick={() => run("xlsx")} className='btn-ghost' />
         </div>
       </div>
       <p className='text-sm text-gray-500 -mt-3'>
@@ -214,7 +214,7 @@ const Reports = () => {
                       <XAxis dataKey='name' />
                       <YAxis allowDecimals={false} />
                       <Tooltip />
-                      <Bar dataKey='total' name='Tasks' />
+                      <Bar dataKey='total' name='Tasks' fill='#8b5cf6' radius={[8, 8, 0, 0]} maxBarSize={56} />
                     </BarChart>
                   </ResponsiveContainer>
                 </Panel>
@@ -226,28 +226,28 @@ const Reports = () => {
                 ) : (
                   <div className='overflow-x-auto'>
                     <table className='w-full'>
-                      <thead className='border-b border-gray-300 text-left'>
+                      <thead>
                         <tr>
-                          <th className='py-2'>Name</th>
-                          <th className='py-2 text-center'>Assigned</th>
-                          <th className='py-2 text-center'>Accepted</th>
-                          <th className='py-2 text-center'>In progress</th>
-                          <th className='py-2 text-center'>Awaiting</th>
-                          <th className='py-2 w-1/3'>Progress</th>
+                          <th>Name</th>
+                          <th className='text-center'>Assigned</th>
+                          <th className='text-center'>Accepted</th>
+                          <th className='text-center'>In progress</th>
+                          <th className='text-center'>Awaiting</th>
+                          <th className='w-1/3'>Progress</th>
                         </tr>
                       </thead>
                       <tbody>
                         {tasks.byUser.map((u) => (
-                          <tr key={u._id} className='border-b border-gray-200 text-gray-600'>
-                            <td className='py-2'>
+                          <tr key={u._id} className='text-slate-600'>
+                            <td className='py-3'>
                               <p className='text-black'>{u.name}</p>
                               <p className='text-xs'>{u.title}</p>
                             </td>
-                            <td className='py-2 text-center'>{u.progress.total}</td>
-                            <td className='py-2 text-center'>{u.progress.accepted}</td>
-                            <td className='py-2 text-center'>{u.progress.inProgress}</td>
-                            <td className='py-2 text-center'>{u.progress.awaitingAcceptance}</td>
-                            <td className='py-2'>
+                            <td className='py-3 text-center'>{u.progress.total}</td>
+                            <td className='py-3 text-center'>{u.progress.accepted}</td>
+                            <td className='py-3 text-center'>{u.progress.inProgress}</td>
+                            <td className='py-3 text-center'>{u.progress.awaitingAcceptance}</td>
+                            <td className='py-3'>
                               <ProgressBar percent={u.progress.percent} />
                             </td>
                           </tr>
@@ -279,8 +279,8 @@ const Reports = () => {
                       <YAxis />
                       <Tooltip formatter={(v) => money(v)} />
                       <Legend />
-                      <Bar dataKey='income' name='Income' fill='#16a34a' />
-                      <Bar dataKey='expense' name='Expense' fill='#e11d48' />
+                      <Bar dataKey='income' name='Income' fill='#10b981' radius={[6, 6, 0, 0]} maxBarSize={28} />
+                      <Bar dataKey='expense' name='Expense' fill='#f43f5e' radius={[6, 6, 0, 0]} maxBarSize={28} />
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -296,21 +296,21 @@ const Reports = () => {
                       <Empty>Nothing to show.</Empty>
                     ) : (
                       <table className='w-full text-sm'>
-                        <thead className='border-b border-gray-300 text-left'>
+                        <thead>
                           <tr>
-                            <th className='py-2'>Name</th>
-                            <th className='py-2 text-right'>Income</th>
-                            <th className='py-2 text-right'>Expense</th>
-                            <th className='py-2 text-right'>Net</th>
+                            <th>Name</th>
+                            <th className='text-right'>Income</th>
+                            <th className='text-right'>Expense</th>
+                            <th className='text-right'>Net</th>
                           </tr>
                         </thead>
                         <tbody>
                           {rows.map((r) => (
-                            <tr key={r.name} className='border-b border-gray-200 text-gray-600'>
-                              <td className='py-2 text-black'>{r.name}</td>
-                              <td className='py-2 text-right text-emerald-700'>{money(r.income)}</td>
-                              <td className='py-2 text-right text-rose-700'>{money(r.expense)}</td>
-                              <td className='py-2 text-right font-semibold'>{money(r.net)}</td>
+                            <tr key={r.name} className='text-slate-600'>
+                              <td className='py-3 text-black'>{r.name}</td>
+                              <td className='py-3 text-right text-emerald-700'>{money(r.income)}</td>
+                              <td className='py-3 text-right text-rose-700'>{money(r.expense)}</td>
+                              <td className='py-3 text-right font-semibold'>{money(r.net)}</td>
                             </tr>
                           ))}
                         </tbody>

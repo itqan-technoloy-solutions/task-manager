@@ -70,7 +70,7 @@ const ReviewDialog = ({ open, setOpen, task, action, onDone = () => {} }) => {
 
   return (
     <ModalWrapper open={open} setOpen={setOpen}>
-      <Dialog.Title as='h2' className='text-base font-bold text-gray-900 mb-1'>
+      <Dialog.Title as='h2' className='text-lg font-semibold text-slate-900 mb-1'>
         {copy.title}
       </Dialog.Title>
       <p className='text-sm text-gray-600 mb-1 line-clamp-2'>{task?.title}</p>

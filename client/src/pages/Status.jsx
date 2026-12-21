@@ -15,11 +15,11 @@ import { getInitials } from "../utils";
 
 // Stage segments, in workflow order. Colours match the rest of the app.
 const SEGMENTS = [
-  { key: "pendingReview", label: "Pending review", color: "#f59e0b" },
-  { key: "todo", label: "To do", color: "#2563eb" },
-  { key: "inProgress", label: "In progress", color: "#ca8a04" },
-  { key: "awaitingAcceptance", label: "Awaiting acceptance", color: "#0ea5e9" },
-  { key: "accepted", label: "Accepted", color: "#16a34a" },
+  { key: "pendingReview", label: "Pending review", color: "#cbd5e1" },
+  { key: "todo", label: "To do", color: "#8b5cf6" },
+  { key: "inProgress", label: "In progress", color: "#f59e0b" },
+  { key: "awaitingAcceptance", label: "Awaiting acceptance", color: "#38bdf8" },
+  { key: "accepted", label: "Accepted", color: "#10b981" },
 ];
 
 const percentColor = (p) =>
@@ -65,7 +65,7 @@ const StatusPage = () => {
         <p className='py-10 text-center text-gray-500'>No staff to show yet.</p>
       ) : (
         <>
-          <div className='bg-white dark:bg-[#1f1f1f] p-4 shadow-md rounded'>
+          <div className='card p-4'>
             <h4 className='text-lg font-semibold text-gray-700 mb-2'>Tasks by user</h4>
             <ResponsiveContainer width='100%' height={300}>
               <BarChart data={chartData}>
@@ -81,20 +81,20 @@ const StatusPage = () => {
             </ResponsiveContainer>
           </div>
 
-          <div className='bg-white dark:bg-[#1f1f1f] px-2 md:px-4 py-4 shadow-md rounded'>
+          <div className='card px-2 md:px-4 py-4'>
             <div className='overflow-x-auto'>
               <table className='w-full mb-5'>
-                <thead className='border-b border-gray-300 dark:border-gray-600'>
-                  <tr className='text-black dark:text-white text-left'>
-                    <th className='py-2'>Full Name</th>
-                    <th className='py-2'>Title</th>
-                    <th className='py-2'>Progress</th>
+                <thead>
+                  <tr>
+                    <th>Full Name</th>
+                    <th>Title</th>
+                    <th>Progress</th>
                     {SEGMENTS.map((s) => (
-                      <th key={s.key} className='py-2 text-sm font-medium'>
+                      <th key={s.key} className='text-center'>
                         {s.label}
                       </th>
                     ))}
-                    <th className='py-2'>Total</th>
+                    <th>Total</th>
                   </tr>
                 </thead>
                 <tbody>

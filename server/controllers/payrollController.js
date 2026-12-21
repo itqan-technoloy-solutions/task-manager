@@ -296,9 +296,19 @@ const payRun = asyncHandler(async (req, res) => {
   run.financeRecord = record._id;
   await run.save();
 
+  // Managers have no payslip page, so their notice has no link to one.
+  const paidIds = run.items.map((i) => i.user);
+  const managers = new Set(
+    (await User.find({ _id: { $in: paidIds }, accessRole: "manager" }).select("_id")).map((u) => String(u._id))
+  );
   await notifyUsers(
-    run.items.map((i) => i.user),
+    paidIds.filter((id) => !managers.has(String(id))),
     `Your salary for ${label} has been paid. Your payslip is under My Payslips.`
+  );
+  await notifyUsers(
+    paidIds.filter((id) => managers.has(String(id))),
+    `Your salary for ${label} has been paid.`,
+    "/dashboard"
   );
   res.status(200).json({ status: true, message: `Payroll paid. ${record.amount} booked as a Salaries expense.` });
 });

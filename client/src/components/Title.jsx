@@ -1,15 +1,13 @@
 import clsx from "clsx";
 
-const Title = ({ title, className }) => {
+const Title = ({ title, subtitle, className }) => {
   return (
-    <h2
-      className={clsx(
-        "text-2xl font-semibold dark:text-white capitalize",
-        className
-      )}
-    >
-      {title}
-    </h2>
+    <div className={clsx("flex flex-col gap-1", className)}>
+      <h2 className='text-2xl md:text-[28px] font-bold tracking-tight text-slate-900 dark:text-white capitalize'>
+        {title}
+      </h2>
+      {subtitle && <p className='text-sm text-slate-500'>{subtitle}</p>}
+    </div>
   );
 };
 

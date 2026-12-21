@@ -49,23 +49,24 @@ export const updateURL = ({ searchTerm, navigate, location }) => {
 };
 
 export const PRIOTITYSTYELS = {
-  critical: "text-red-800",
-  high: "text-red-600",
-  medium: "text-yellow-600",
-  low: "text-blue-600",
+  critical: "text-rose-700",
+  high: "text-rose-500",
+  medium: "text-amber-600",
+  normal: "text-slate-500",
+  low: "text-sky-600",
 };
 
 export const TASK_TYPE = {
-  todo: "bg-blue-600",
-  "in progress": "bg-yellow-600",
-  completed: "bg-green-600",
+  todo: "bg-violet-500",
+  "in progress": "bg-amber-500",
+  completed: "bg-emerald-500",
 };
 
 export const BGS = [
-  "bg-blue-600",
-  "bg-yellow-600",
-  "bg-red-600",
-  "bg-green-600",
+  "bg-gradient-to-br from-blue-400 to-blue-700",
+  "bg-gradient-to-br from-amber-400 to-orange-600",
+  "bg-gradient-to-br from-rose-400 to-rose-600",
+  "bg-gradient-to-br from-emerald-400 to-emerald-600",
 ];
 
 export const getCompletedSubTasks = (items) => {

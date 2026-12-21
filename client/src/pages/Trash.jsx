@@ -114,19 +114,19 @@ const Trash = () => {
   };
 
   const TableHeader = () => (
-    <thead className='border-b border-gray-300 dark:border-gray-600'>
-      <tr className='text-black dark:text-white  text-left'>
-        <th className='py-2'>Task Title</th>
-        <th className='py-2'>Priority</th>
-        <th className='py-2'>Stage</th>
-        <th className='py-2 line-clamp-1'>Modified On</th>
+    <thead>
+      <tr>
+        <th>Task Title</th>
+        <th>Priority</th>
+        <th>Stage</th>
+        <th className='line-clamp-1'>Modified On</th>
       </tr>
     </thead>
   );
 
   const TableRow = ({ item }) => (
-    <tr className='border-b border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-400/10'>
-      <td className='py-2'>
+    <tr className='text-slate-600'>
+      <td className='py-3'>
         <div className='flex items-center gap-2'>
           <TaskColor className={TASK_TYPE[item.stage]} />
           <p className='w-full line-clamp-2 text-base text-black dark:text-gray-400'>
@@ -135,7 +135,7 @@ const Trash = () => {
         </div>
       </td>
 
-      <td className='py-2 capitalize'>
+      <td className='py-3 capitalize'>
         <div className={"flex gap-1 items-center"}>
           <span className={clsx("text-lg", PRIOTITYSTYELS[item?.priority])}>
             {ICONS[item?.priority]}
@@ -144,12 +144,12 @@ const Trash = () => {
         </div>
       </td>
 
-      <td className='py-2 capitalize text-center md:text-start'>
+      <td className='py-3 capitalize text-center md:text-start'>
         {item?.stage}
       </td>
-      <td className='py-2 text-sm'>{new Date(item?.date).toDateString()}</td>
+      <td className='py-3 text-sm'>{new Date(item?.date).toDateString()}</td>
 
-      <td className='py-2 flex gap-1 justify-end'>
+      <td className='py-3 flex gap-1 justify-end'>
         <Button
           icon={<MdOutlineRestore className='text-xl text-gray-500' />}
           onClick={() => restoreClick(item._id)}
@@ -190,7 +190,7 @@ const Trash = () => {
           )}
         </div>
         {data?.tasks?.length > 0 ? (
-          <div className='bg-white dark:bg-[#1f1f1f] px-2 md:px-6 py-4 shadow-md rounded'>
+          <div className='card px-2 md:px-6 py-4'>
             <div className='overflow-x-auto'>
               <table className='w-full mb-5'>
                 <TableHeader />

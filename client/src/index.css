@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,200;6..12,300;6..12,400;6..12,500;6..12,600;6..12,700;6..12,800;6..12,900;6..12,1000&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -17,6 +17,79 @@
   --accent-800: 30 64 175;
   --accent-900: 30 58 138;
   --accent-950: 23 37 84;
+
+  /* Surfaces */
+  --page: 245 247 251;
+  --card: 255 255 255;
+  --line: 230 234 242;
+}
+.dark {
+  --page: 9 12 22;
+  --card: 17 22 37;
+  --line: 33 41 62;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  * {
+    font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  }
+  body {
+    @apply bg-page text-slate-700 dark:text-slate-300;
+  }
+  h1, h2, h3, h4 {
+    @apply tracking-tight;
+  }
+
+  /* Tables everywhere share one look. */
+  table {
+    @apply text-sm;
+  }
+  thead th {
+    @apply px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-left whitespace-nowrap;
+  }
+  thead {
+    @apply border-b border-line;
+  }
+  tbody tr {
+    @apply border-b border-line last:border-0 transition-colors;
+  }
+  tbody tr:hover {
+    @apply bg-slate-50/80 dark:bg-white/[0.03];
+  }
+  tbody td {
+    @apply px-3;
+  }
+  ::selection {
+    @apply bg-blue-500/20;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-card rounded-2xl border border-line shadow-[0_1px_2px_rgba(16,24,40,0.04),0_1px_3px_rgba(16,24,40,0.04)];
+  }
+  .card-hover {
+    @apply transition hover:shadow-[0_8px_24px_-8px_rgba(16,24,40,0.12)] hover:-translate-y-0.5;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition active:scale-[.98] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-blue-600 text-white shadow-sm shadow-blue-600/30 hover:bg-blue-700;
+  }
+  .btn-ghost {
+    @apply btn bg-card text-slate-700 dark:text-slate-200 border border-line hover:bg-slate-50 dark:hover:bg-white/5;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold;
+  }
+  .icon-btn {
+    @apply relative inline-flex items-center justify-center w-10 h-10 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/5 transition;
+  }
 }
 
 /* Dark mode: most pages use light utility classes directly, so remap the
@@ -26,111 +99,84 @@
   color-scheme: dark;
 }
 .dark .bg-white {
-  background-color: #1f1f1f;
+  background-color: rgb(var(--card));
 }
 .dark .bg-gray-50,
 .dark .bg-gray-100,
+.dark .bg-slate-50,
+.dark .bg-slate-100,
 .dark .bg-\[\#f3f4f6\] {
-  background-color: #2a2a2a;
+  background-color: rgb(255 255 255 / 0.04);
 }
 .dark .text-black,
 .dark .text-gray-900,
 .dark .text-gray-800,
 .dark .text-gray-700,
-.dark .text-slate-900 {
-  color: #e5e7eb;
+.dark .text-slate-900,
+.dark .text-slate-800,
+.dark .text-slate-700 {
+  color: #e6e9f2;
 }
 .dark .text-gray-600,
-.dark .text-gray-500 {
-  color: #a3a3a3;
+.dark .text-gray-500,
+.dark .text-gray-400,
+.dark .text-slate-600,
+.dark .text-slate-500 {
+  color: #98a2b8;
 }
+.dark .border,
+.dark .border-gray-100,
 .dark .border-gray-200,
 .dark .border-gray-300,
 .dark .divide-gray-100 > * + * {
-  border-color: #3a3a3a;
+  border-color: rgb(var(--line));
 }
 .dark input,
 .dark select,
 .dark textarea {
-  background-color: #262626;
-  color: #e5e7eb;
-  border-color: #3a3a3a;
+  background-color: rgb(255 255 255 / 0.03);
+  color: #e6e9f2;
+  border-color: rgb(var(--line));
+}
+.dark option {
+  background-color: rgb(var(--card));
 }
 .dark .recharts-cartesian-grid line {
-  stroke: #3a3a3a;
+  stroke: rgb(var(--line));
+}
+.dark .recharts-text {
+  fill: #98a2b8;
 }
 .dark .recharts-tooltip-wrapper .recharts-default-tooltip {
-  background-color: #262626 !important;
-  border-color: #3a3a3a !important;
+  background-color: rgb(var(--card)) !important;
+  border-color: rgb(var(--line)) !important;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-
-  font-family: "Nunito Sans", sans-serif;
-}
-
-.cell {
-  display: inline-block;
-  width: 49%;
-  text-align: center;
-}
-
-.circle {
-  display: inline-block;
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  background: rgba(203, 37, 156, 0.671);
-  box-shadow: 4px -40px 60px 5px rgb(40, 37, 203) inset;
-}
-
-.rotate-in-up-left {
-  animation: rotate-in-up-left 2s ease infinite;
-}
-
-@keyframes rotate-in-up-left {
-  0% {
-    transform-origin: left bottom;
-    transform: rotate(90deg);
-    opacity: 0;
-  }
-  100% {
-    transform-origin: left bottom;
-    transform: rotate(0);
-    opacity: 1;
-  }
-}
-
-.form-container {
-  box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
-  border-radius: 10px;
-  box-sizing: border-box;
-}
-
-/* Custom Scrollbar Styles */
-/* Track */
+/* Scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 10px;
+  height: 10px;
 }
-
-/* Handle */
 ::-webkit-scrollbar-thumb {
-  background-color: #807c7c;
-  border-radius: 6px;
-  display: none;
+  background-color: rgb(148 163 184 / 0.35);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
 }
-
-/* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #302f2f;
+  background-color: rgb(148 163 184 / 0.6);
 }
-
-/* Track */
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* Entrance animation for pages */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-fade-up {
+  animation: fade-up 0.35s ease-out both;
 }
 
 .dots-container {
@@ -185,4 +231,33 @@
     background-color: #2584f8;
     box-shadow: 0 0 0 0 rgba(178, 212, 252, 0.7);
   }
+}
+
+/* Primary buttons written as plain utility classes get the same depth. */
+.btn.bg-blue-600 {
+  box-shadow: 0 1px 2px rgb(var(--accent-600) / 0.25), 0 4px 12px -4px rgb(var(--accent-600) / 0.45);
+}
+
+/* Charts: quieter axes, legends and grid lines everywhere. */
+.recharts-text,
+.recharts-legend-item-text {
+  font-size: 12px;
+}
+.recharts-cartesian-axis-tick-value {
+  fill: #64748b;
+}
+.recharts-cartesian-grid line {
+  stroke: rgb(var(--line));
+  stroke-dasharray: 0;
+}
+.recharts-cartesian-axis-line {
+  stroke: rgb(var(--line));
+}
+.recharts-legend-item-text {
+  color: #475569 !important;
+}
+.recharts-default-tooltip {
+  border-radius: 12px;
+  border-color: rgb(var(--line)) !important;
+  box-shadow: 0 8px 24px -8px rgba(16, 24, 40, 0.15);
 }

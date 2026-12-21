@@ -63,7 +63,7 @@ const FinanceForm = ({ open, setOpen, record, projects, clients }) => {
   return (
     <ModalWrapper open={open} setOpen={setOpen}>
       <form onSubmit={submit} className='flex flex-col gap-4'>
-        <Dialog.Title as='h2' className='text-base font-bold text-gray-900'>
+        <Dialog.Title as='h2' className='text-lg font-semibold text-slate-900 mb-1'>
           {record ? "EDIT RECORD" : "NEW RECORD"}
         </Dialog.Title>
         <div className='flex gap-2'>
@@ -221,7 +221,7 @@ const Finance = () => {
         />
       </div>
 
-      <div className='bg-white dark:bg-[#1f1f1f] shadow-md rounded p-4 flex flex-wrap gap-3 items-end'>
+      <div className='card p-4 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 items-end [&>label]:!max-w-none'>
         <Field label='Search' className='max-w-[14rem]'>
           <input className={inputClass} value={filters.search} onChange={setFilter("search")} placeholder='Description or category' />
         </Field>
@@ -276,30 +276,30 @@ const Finance = () => {
       ) : (
         <div className={clsx("bg-white dark:bg-[#1f1f1f] px-2 md:px-4 py-4 shadow-md rounded overflow-x-auto", isFetching && "opacity-60")}>
           <table className='w-full'>
-            <thead className='border-b border-gray-300 text-left text-black'>
+            <thead>
               <tr>
-                <th className='py-2'>Date</th>
-                <th className='py-2'>Description</th>
-                <th className='py-2'>Category</th>
-                <th className='py-2'>Project / Client</th>
-                <th className='py-2 text-right'>Amount</th>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Project / Client</th>
+                <th className='text-right'>Amount</th>
                 <th />
               </tr>
             </thead>
             <tbody>
               {records.map((r) => (
-                <tr key={r._id} className='border-b border-gray-200 text-gray-600 hover:bg-gray-300/10'>
-                  <td className='py-2 text-sm whitespace-nowrap'>{moment(r.date).format("D MMM YYYY")}</td>
-                  <td className='py-2 text-black'>{r.description || "—"}</td>
-                  <td className='py-2 text-sm'>{r.category || "—"}</td>
-                  <td className='py-2 text-sm'>
+                <tr key={r._id} className='text-slate-600'>
+                  <td className='py-3 text-sm whitespace-nowrap'>{moment(r.date).format("D MMM YYYY")}</td>
+                  <td className='py-3 text-black'>{r.description || "—"}</td>
+                  <td className='py-3 text-sm'>{r.category || "—"}</td>
+                  <td className='py-3 text-sm'>
                     {[r.project?.name, r.client?.name].filter(Boolean).join(" · ") || "—"}
                   </td>
                   <td className={clsx("py-2 text-right font-semibold whitespace-nowrap", r.type === "income" ? "text-emerald-700" : "text-rose-700")}>
                     {r.type === "income" ? "+" : "−"}
                     {money(r.amount)}
                   </td>
-                  <td className='py-2'>
+                  <td className='py-3'>
                     <div className='flex gap-4 justify-end text-sm font-semibold'>
                       <button className='text-blue-600' onClick={() => onEdit(r)}>Edit</button>
                       <button
