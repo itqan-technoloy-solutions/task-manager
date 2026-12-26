@@ -14,8 +14,8 @@ export const userApiSlice = apiSlice.injectEndpoints({
     }),
 
     getTeamLists: builder.query({
-      query: ({ search = "", accessRole = "" }) => ({
-        url: `${USERS_URL}/get-team?${new URLSearchParams({ search, accessRole })}`,
+      query: ({ search = "", accessRole = "", scope = "" }) => ({
+        url: `${USERS_URL}/get-team?${new URLSearchParams({ search, accessRole, scope })}`,
         method: "GET",
         credentials: "include",
       }),

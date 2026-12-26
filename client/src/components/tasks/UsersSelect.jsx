@@ -5,10 +5,10 @@ import { MdCheck } from "react-icons/md";
 import { useGetTeamListsQuery } from "../../redux/slices/api/userApiSlice.js";
 import { getInitials } from "../../utils/index.js";
 
-// team: array of user ids. The server returns everyone for an admin and only
-// the manager's own team for a manager.
+// team: array of user ids. With scope=assignable the server returns everyone
+// for an admin and only the manager's own team for a manager.
 export default function UserList({ team, setTeam }) {
-  const { data = [] } = useGetTeamListsQuery({ search: "" });
+  const { data = [] } = useGetTeamListsQuery({ search: "", scope: "assignable" });
 
   const assignable = data.filter(
     (u) => u.isActive && ["staff", "manager"].includes(u.accessRole)

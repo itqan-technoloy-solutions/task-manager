@@ -8,9 +8,12 @@ import {
 import { protectRoute, requireRole } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
-router.use(protectRoute, requireRole("admin", "finance"));
+// Managers may read the client list (to link projects); only admin and
+// finance change clients.
+router.use(protectRoute);
+router.get("/", requireRole("admin", "finance", "manager"), getClients);
+router.use(requireRole("admin", "finance"));
 
-router.get("/", getClients);
 router.post("/", createClient);
 router.put("/:id", updateClient);
 router.delete("/:id", deleteClient);

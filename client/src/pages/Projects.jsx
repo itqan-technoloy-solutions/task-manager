@@ -26,11 +26,13 @@ import {
 } from "../redux/slices/api/businessApiSlice";
 import { useGetTeamsQuery } from "../redux/slices/api/teamApiSlice";
 import { useT } from "../utils/i18n";
-import { isAdmin, roleOf } from "../utils/roles";
+import { canManageProjects, canSeeMoney, roleOf } from "../utils/roles";
 
 const STATUSES = ["planning", "active", "on hold", "completed"];
 
 export const ProjectForm = ({ open, setOpen, project }) => {
+  const { user } = useSelector((state) => state.auth);
+  const money = canSeeMoney(user);
   const { data: clients = [] } = useGetClientsQuery(undefined, { skip: !open });
   const { data: teams = [] } = useGetTeamsQuery(undefined, { skip: !open });
   const [createProject, { isLoading: creating }] = useCreateProjectMutation();
@@ -59,6 +61,7 @@ export const ProjectForm = ({ open, setOpen, project }) => {
     if (form.startDate && form.endDate && form.endDate < form.startDate)
       return toast.error("End date is before the start date.");
     const body = { ...form, budget: Number(form.budget) || 0 };
+    if (!money) delete body.budget; // managers never set the budget
     try {
       const res = project?._id
         ? await updateProject({ _id: project._id, ...body }).unwrap()
@@ -92,9 +95,11 @@ export const ProjectForm = ({ open, setOpen, project }) => {
               ))}
             </select>
           </Field>
-          <Field label='Budget (USD)'>
-            <input type='number' min='0' step='0.01' className={inputClass} value={form.budget} onChange={set("budget")} />
-          </Field>
+          {money && (
+            <Field label='Budget (USD)'>
+              <input type='number' min='0' step='0.01' className={inputClass} value={form.budget} onChange={set("budget")} />
+            </Field>
+          )}
         </div>
         <div className='flex gap-4'>
           <Field label='Client'>
@@ -192,7 +197,7 @@ const ProjectCard = ({ project, admin, onEdit, onDelete }) => {
 const Projects = () => {
   const t = useT();
   const { user } = useSelector((state) => state.auth);
-  const admin = isAdmin(user);
+  const admin = canManageProjects(user);
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
   const { data: projects = [], isLoading } = useGetProjectsQuery({ status, search });

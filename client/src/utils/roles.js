@@ -23,6 +23,14 @@ export const isAdmin = (user) => roleOf(user) === "admin";
 export const isManager = (user) => roleOf(user) === "manager";
 export const canCreateTasks = (user) => ["admin", "manager"].includes(roleOf(user));
 export const canUseTasks = (user) => roleOf(user) !== "finance";
+// Admins and managers create, edit and delete projects (managers without money).
+export const canManageProjects = (user) => ["admin", "manager"].includes(roleOf(user));
+export const canSeeMoney = (user) => ["admin", "finance"].includes(roleOf(user));
+// Admins and managers open the Users page and add people (managers: staff only).
+export const canManageUsers = (user) => ["admin", "manager"].includes(roleOf(user));
+// Can `viewer` edit, disable or delete `target`? Managers: staff accounts only.
+export const canManageUser = (viewer, target) =>
+  isAdmin(viewer) || (isManager(viewer) && roleOf(target) === "staff");
 
 const idOf = (x) => String(x?._id ?? x);
 

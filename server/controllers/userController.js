@@ -59,10 +59,28 @@ const loginUser = asyncHandler(async (req, res) => {
   res.status(200).json(await toClientUser(user));
 });
 
-// POST - create a user (admin only; see routes)
+// POST - create a user. Admins: any role. Managers: staff only, placed in
+// their own team unless they choose none.
 const registerUser = asyncHandler(async (req, res) => {
-  const { name, email, password, role, title, accessRole, team, phone, bio } =
-    req.body;
+  const { name, email, password, role, title, phone, bio } = req.body;
+  let { accessRole, team } = req.body;
+  const byManager = req.user.accessRole === "manager";
+  if (byManager) {
+    if (accessRole && accessRole !== "staff") {
+      return res.status(403).json({
+        status: false,
+        message: "Managers can only create staff accounts.",
+      });
+    }
+    accessRole = "staff";
+    if (team === undefined) team = req.user.managedTeamId || null;
+    else if (team && String(team) !== String(req.user.managedTeamId)) {
+      return res.status(403).json({
+        status: false,
+        message: "You can only add people to your own team.",
+      });
+    }
+  }
 
   if (!name || !email || !title || !role) {
     return res.status(400).json({
@@ -133,12 +151,13 @@ const getMe = asyncHandler(async (req, res) => {
   res.status(200).json(await toClientUser(user));
 });
 
-// GET - users list. Admin: everyone. Manager: own team only.
+// GET - users list. Admin and manager: everyone. With scope=assignable a
+// manager gets only their own team (the people they may assign tasks to).
 const getTeamList = asyncHandler(async (req, res) => {
-  const { search, accessRole } = req.query;
+  const { search, accessRole, scope } = req.query;
   const query = {};
 
-  if (req.user.accessRole === "manager") {
+  if (req.user.accessRole === "manager" && scope === "assignable") {
     query._id = { $in: req.user.managedMemberIds };
   }
   if (accessRole) query.accessRole = accessRole;
@@ -246,10 +265,13 @@ const markNotificationRead = asyncHandler(async (req, res) => {
 });
 
 // PUT - update a profile. Anyone may edit their own name/title/phone/bio.
-// Only an admin may edit other users or change role, access role or team.
+// An admin may edit anyone and change email, job role, access role and team.
+// A manager may do the same for staff accounts, but keeps them staff and can
+// only move them into their own team or out of a team.
 const updateUserProfile = asyncHandler(async (req, res) => {
   const { userId, isAdmin } = req.user;
-  const targetId = isAdmin && req.body._id ? req.body._id : userId;
+  const isManager = req.user.accessRole === "manager";
+  const targetId = (isAdmin || isManager) && req.body._id ? req.body._id : userId;
 
   if (!isValidId(targetId)) {
     return res.status(400).json({ status: false, message: "Invalid user." });
@@ -260,14 +282,25 @@ const updateUserProfile = asyncHandler(async (req, res) => {
     return res.status(404).json({ status: false, message: "User not found" });
   }
 
+  const editingOther = String(user._id) !== userId;
+  if (isManager && editingOther && user.accessRole !== "staff") {
+    return res.status(403).json({
+      status: false,
+      message: "Managers can only edit staff accounts.",
+    });
+  }
+  // Admins edit everything; managers edit the staff they manage here.
+  const fullEdit = isAdmin || (isManager && editingOther);
+
   const { name, title, phone, bio, role, accessRole, team } = req.body;
   if (name) user.name = name;
   if (title) user.title = title;
   if (phone !== undefined) user.phone = phone;
   if (bio !== undefined) user.bio = bio;
 
-  if (isAdmin) {
-    // Only an admin can change an email address (it is also the login).
+  if (fullEdit) {
+    // Only an admin (or a manager, for staff) can change an email address,
+    // which is also the login.
     if (req.body.email !== undefined) {
       const email = String(req.body.email).toLowerCase().trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -281,6 +314,12 @@ const updateUserProfile = asyncHandler(async (req, res) => {
       }
     }
     if (role) user.role = role;
+    if (accessRole && !isAdmin && accessRole !== "staff") {
+      return res.status(403).json({
+        status: false,
+        message: "Managers can only keep users as staff.",
+      });
+    }
     if (accessRole) {
       if (!ACCESS_ROLES.includes(accessRole)) {
         return res.status(400).json({ status: false, message: "Invalid role." });
@@ -293,7 +332,17 @@ const updateUserProfile = asyncHandler(async (req, res) => {
       }
       user.accessRole = accessRole;
     }
-    if (team !== undefined) user.team = await resolveTeam(team);
+    if (team !== undefined) {
+      const same = String(team || "") === String(user.team || "");
+      const own = !team || String(team) === String(req.user.managedTeamId);
+      if (!isAdmin && !same && !own) {
+        return res.status(403).json({
+          status: false,
+          message: "You can only move people into your own team.",
+        });
+      }
+      user.team = await resolveTeam(team);
+    }
   }
 
   await user.save();
@@ -310,7 +359,7 @@ const updateUserProfile = asyncHandler(async (req, res) => {
   });
 });
 
-// PUT - activate/deactivate user (admin)
+// PUT - activate/deactivate user (admin; manager for staff)
 const activateUserProfile = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
@@ -324,6 +373,13 @@ const activateUserProfile = asyncHandler(async (req, res) => {
   const user = isValidId(id) ? await User.findById(id) : null;
   if (!user) {
     return res.status(404).json({ status: false, message: "User not found" });
+  }
+
+  if (req.user.accessRole === "manager" && user.accessRole !== "staff") {
+    return res.status(403).json({
+      status: false,
+      message: "Managers can only enable or disable staff accounts.",
+    });
   }
 
   user.isActive = Boolean(req.body.isActive);
@@ -357,7 +413,7 @@ const changeUserPassword = asyncHandler(async (req, res) => {
   res.status(200).json({ status: true, message: "Password changed successfully." });
 });
 
-// DELETE - delete user account (admin)
+// DELETE - delete user account (admin; manager for staff)
 const deleteUserProfile = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
@@ -369,6 +425,17 @@ const deleteUserProfile = asyncHandler(async (req, res) => {
   }
   if (!isValidId(id)) {
     return res.status(400).json({ status: false, message: "Invalid user." });
+  }
+
+  const target = await User.findById(id).select("accessRole");
+  if (!target) {
+    return res.status(404).json({ status: false, message: "User not found" });
+  }
+  if (req.user.accessRole === "manager" && target.accessRole !== "staff") {
+    return res.status(403).json({
+      status: false,
+      message: "Managers can only delete staff accounts.",
+    });
   }
 
   await User.findByIdAndDelete(id);

@@ -16,11 +16,15 @@ import { progressFor } from "./userController.js";
 const fail = (res, code, message) => res.status(code).json({ status: false, message });
 
 const canSeeFinance = (user) => ["admin", "finance"].includes(user.accessRole);
+// Admins and managers manage every project (managers without the money).
+const canManage = (user) => ["admin", "manager"].includes(user.accessRole);
+// Managers see every project, like admins.
+const listFilter = async (user) => (canManage(user) ? {} : projectFilter(user));
 
-// Tasks counted in a project's progress. Admin and finance see the whole
-// project; managers and staff see the part they have access to.
+// Tasks counted in a project's progress. Admin, manager and finance see the
+// whole project; staff see the part they have access to.
 const taskScope = (user) =>
-  canSeeFinance(user) ? {} : visibilityFilter(user);
+  user.accessRole === "staff" ? visibilityFilter(user) : {};
 
 const financeTotals = async (projectIds) => {
   const rows = await Finance.aggregate([
@@ -50,6 +54,12 @@ const validate = async (body) => {
 };
 
 const FIELDS = ["name", "description", "status", "budget", "client", "team", "startDate", "endDate"];
+// Fields this user may write. Managers never touch the budget.
+const writable = (user, body) => {
+  const fields = pick(body);
+  if (!canSeeFinance(user)) delete fields.budget;
+  return fields;
+};
 const pick = (body) =>
   Object.fromEntries(
     FIELDS.filter((f) => body[f] !== undefined).map((f) => [
@@ -62,7 +72,7 @@ const pick = (body) =>
 // admin/finance).
 const getProjects = asyncHandler(async (req, res) => {
   const { search, status } = req.query;
-  const and = [await projectFilter(req.user)];
+  const and = [await listFilter(req.user)];
   if (status) and.push({ status });
   if (search) and.push({ name: { $regex: search, $options: "i" } });
 
@@ -95,7 +105,7 @@ const getProject = asyncHandler(async (req, res) => {
   if (!isValidId(id)) return fail(res, 404, "Project not found.");
 
   const project = await Project.findOne({
-    $and: [{ _id: id }, await projectFilter(req.user)],
+    $and: [{ _id: id }, await listFilter(req.user)],
   })
     .populate("client", "name email phone")
     .populate("team", "name")
@@ -110,8 +120,21 @@ const getProject = asyncHandler(async (req, res) => {
     .sort({ _id: -1 })
     .lean();
 
+  // Managers see the whole project but can only open their team's tasks.
+  const openable =
+    req.user.accessRole === "manager"
+      ? new Set(
+          (await Task.distinct("_id", {
+            $and: [{ project: id }, visibilityFilter(req.user)],
+          })).map(String)
+        )
+      : null;
+  tasks.forEach((t) => {
+    t.canOpen = !openable || openable.has(String(t._id));
+  });
+
   // Per-user progress, limited to the users this viewer may see.
-  const allowed = visibleUserIds(req.user);
+  const allowed = canManage(req.user) ? null : visibleUserIds(req.user);
   const userIds = new Set();
   tasks.forEach((t) => t.team.forEach((m) => userIds.add(String(m._id))));
   const members = await User.find({
@@ -145,7 +168,7 @@ const createProject = asyncHandler(async (req, res) => {
   const error = await validate(req.body);
   if (error) return fail(res, 400, error);
 
-  const project = await Project.create({ ...pick(req.body), createdBy: req.user.userId });
+  const project = await Project.create({ ...writable(req.user, req.body), createdBy: req.user.userId });
   res.status(201).json({ status: true, message: "Project created.", project });
 });
 
@@ -157,7 +180,7 @@ const updateProject = asyncHandler(async (req, res) => {
   const error = await validate(req.body);
   if (error) return fail(res, 400, error);
 
-  Object.assign(project, pick(req.body));
+  Object.assign(project, writable(req.user, req.body));
   await project.save();
   res.status(200).json({ status: true, message: "Project updated.", project });
 });

@@ -16,10 +16,12 @@ import {
   useUserActionMutation,
 } from "../redux/slices/api/userApiSlice";
 import { getInitials } from "../utils/index";
-import { ROLE_LABELS, ROLE_STYLES, roleOf } from "../utils/roles";
+import { ROLE_LABELS, ROLE_STYLES, canManageUser, roleOf } from "../utils/roles";
+import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 
 const Users = () => {
+  const me = useSelector((state) => state.auth.user);
   const [searchParams] = useSearchParams();
   const [searchTerm] = useState(searchParams.get("search") || "");
 
@@ -135,9 +137,10 @@ const Users = () => {
       <td className='p-2'>{user.team?.name || "—"}</td>
       <td>
         <button
+          disabled={!canManageUser(me, user)}
           onClick={() => userStatusClick(user)}
           className={clsx(
-            "w-fit px-4 py-1 rounded-full",
+            "w-fit px-4 py-1 rounded-full disabled:cursor-default",
             user?.isActive ? "bg-blue-200" : "bg-yellow-100"
           )}
         >
@@ -145,6 +148,8 @@ const Users = () => {
         </button>
       </td>
       <td className='p-2 flex gap-4 justify-end'>
+        {canManageUser(me, user) ? (
+        <>
         <Button
           className='text-blue-600 hover:text-blue-500 font-semibold sm:px-0'
           label='Edit'
@@ -158,6 +163,10 @@ const Users = () => {
           type='button'
           onClick={() => deleteClick(user?._id)}
         />
+        </>
+        ) : (
+          <span className='text-xs text-slate-400 py-2'>View only</span>
+        )}
       </td>
     </tr>
   );

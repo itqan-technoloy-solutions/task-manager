@@ -41,7 +41,7 @@ export const linkData = [
   { section: "sec_tasks", label: "in_progress", link: "in-progress/in progress", icon: <MdOutlinePendingActions />, roles: ["admin", "manager", "staff"] },
   { section: "sec_tasks", label: "completed", link: "completed/completed", icon: <MdTaskAlt />, roles: ["admin", "manager", "staff"] },
 
-  { section: "sec_people", label: "users", link: "team", icon: <FaUsers />, roles: ["admin"] },
+  { section: "sec_people", label: "users", link: "team", icon: <FaUsers />, roles: ["admin", "manager"] },
   { section: "sec_people", label: "teams", link: "teams", icon: <HiUserGroup />, roles: ["admin", "manager"] },
   { section: "sec_people", label: "status", link: "status", icon: <FaChartPie />, roles: ["admin", "manager"] },
 

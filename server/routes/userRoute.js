@@ -14,7 +14,6 @@ import {
   updateUserProfile,
 } from "../controllers/userController.js";
 import {
-  isAdminRoute,
   protectRoute,
   requireRole,
 } from "../middleware/authMiddleware.js";
@@ -23,8 +22,8 @@ const router = express.Router();
 
 router.post("/login", loginUser);
 router.post("/logout", logoutUser);
-// Only an admin can create accounts (this used to be public).
-router.post("/register", protectRoute, isAdminRoute, registerUser);
+// Admins create any account; managers create staff accounts only.
+router.post("/register", protectRoute, requireRole("admin", "manager"), registerUser);
 
 router.get("/me", protectRoute, getMe);
 router.get(
@@ -45,10 +44,10 @@ router.put("/profile", protectRoute, updateUserProfile);
 router.put("/read-noti", protectRoute, markNotificationRead);
 router.put("/change-password", protectRoute, changeUserPassword);
 
-// ADMIN ONLY
+// Admins: any user. Managers: staff accounts only (checked in the controller).
 router
   .route("/:id")
-  .put(protectRoute, isAdminRoute, activateUserProfile)
-  .delete(protectRoute, isAdminRoute, deleteUserProfile);
+  .put(protectRoute, requireRole("admin", "manager"), activateUserProfile)
+  .delete(protectRoute, requireRole("admin", "manager"), deleteUserProfile);
 
 export default router;

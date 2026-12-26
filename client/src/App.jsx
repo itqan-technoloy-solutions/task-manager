@@ -150,7 +150,7 @@ const App = () => {
             />
             <Route
               path='/team'
-              element={<RequireRole roles={["admin"]}><Users /></RequireRole>}
+              element={<RequireRole roles={["admin", "manager"]}><Users /></RequireRole>}
             />
             <Route
               path='/teams'

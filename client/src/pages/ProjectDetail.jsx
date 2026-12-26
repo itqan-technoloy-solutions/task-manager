@@ -25,7 +25,7 @@ import {
 } from "../components/ui";
 import { useGetProjectQuery } from "../redux/slices/api/businessApiSlice";
 import { TASK_TYPE, getInitials } from "../utils";
-import { isAdmin, roleOf } from "../utils/roles";
+import { canManageProjects, roleOf } from "../utils/roles";
 import { ProjectForm } from "./Projects";
 
 const SEGMENTS = [
@@ -78,7 +78,7 @@ const ProjectDetail = () => {
           </p>
           {project.description && <p className='text-gray-700 mt-2 max-w-3xl'>{project.description}</p>}
         </div>
-        {isAdmin(user) && (
+        {canManageProjects(user) && (
           <button className='px-4 py-2 rounded bg-blue-600 text-white text-sm font-semibold' onClick={() => setEditOpen(true)}>
             Edit project
           </button>
@@ -87,7 +87,7 @@ const ProjectDetail = () => {
 
       <div className='grid grid-cols-2 md:grid-cols-4 gap-4'>
         <StatCard
-          label={role === "staff" ? "My progress" : role === "manager" ? "Team progress" : "Project progress"}
+          label={role === "staff" ? "My progress" : "Project progress"}
           value={`${p.percent}%`}
           sub={`${p.accepted} of ${p.total} tasks accepted`}
         />
@@ -168,9 +168,13 @@ const ProjectDetail = () => {
                     {project.tasks.map((t) => (
                       <tr key={t._id} className='text-slate-600'>
                         <td className='py-3 pr-2'>
-                          <Link to={`/task/${t._id}`} className='text-black hover:underline'>
-                            {t.title}
-                          </Link>
+                          {t.canOpen === false ? (
+                            <span className='text-black'>{t.title}</span>
+                          ) : (
+                            <Link to={`/task/${t._id}`} className='text-black hover:underline'>
+                              {t.title}
+                            </Link>
+                          )}
                           <WorkflowBadge task={t} className='ml-2' />
                         </td>
                         <td className='py-3'>
@@ -191,7 +195,7 @@ const ProjectDetail = () => {
         </>
       )}
 
-      {isAdmin(user) && <ProjectForm open={editOpen} setOpen={setEditOpen} project={project} />}
+      {canManageProjects(user) && <ProjectForm open={editOpen} setOpen={setEditOpen} project={project} />}
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import { Dialog } from "@headlessui/react";
-import React from "react";
+import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
@@ -7,7 +7,7 @@ import { useRegisterMutation } from "../redux/slices/api/authApiSlice";
 import { useGetTeamsQuery } from "../redux/slices/api/teamApiSlice";
 import { useUpdateUserMutation } from "../redux/slices/api/userApiSlice";
 import { setCredentials } from "../redux/slices/authSlice";
-import { ROLE_LABELS, isAdmin } from "../utils/roles";
+import { ROLE_LABELS, isAdmin, isManager } from "../utils/roles";
 import { Button, Loading, ModalWrapper, Textbox } from "./";
 
 const selectClass =
@@ -16,7 +16,12 @@ const selectClass =
 const AddUser = ({ open, setOpen, userData }) => {
   const { user } = useSelector((state) => state.auth);
   const admin = isAdmin(user);
+  const manager = isManager(user);
   const isNew = !userData;
+  // Admins edit everything. Managers add staff and edit staff accounts, but
+  // never their own role or team.
+  const manage = admin || (manager && (isNew || userData?._id !== user?._id));
+  const roleOptions = admin ? Object.entries(ROLE_LABELS) : [["staff", ROLE_LABELS.staff]];
 
   const defaultValues = {
     name: userData?.name || "",
@@ -33,18 +38,30 @@ const AddUser = ({ open, setOpen, userData }) => {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm({ defaultValues });
 
   const dispatch = useDispatch();
-  const { data: teams = [] } = useGetTeamsQuery(undefined, { skip: !admin || !open });
+  const { data: teams = [] } = useGetTeamsQuery(undefined, { skip: !manage || !open });
+  // A manager only gets their own team; keep the user's current team listed.
+  const teamOptions =
+    userData?.team?._id && !teams.some((x) => x._id === userData.team._id)
+      ? [...teams, userData.team]
+      : teams;
+
+  // New staff added by a manager go into the manager's team by default.
+  useEffect(() => {
+    if (open && isNew && manager && teams[0]) setValue("team", teams[0]._id);
+  }, [open, isNew, manager, teams, setValue]);
 
   const [addNewUser, { isLoading }] = useRegisterMutation();
   const [updateUser, { isLoading: isUpdating }] = useUpdateUserMutation();
 
   const handleOnSubmit = async (data) => {
     const payload = { ...data, team: data.team || null };
-    if (!admin) {
+    if (manager && manage) payload.accessRole = "staff";
+    if (!manage) {
       delete payload.email;
       delete payload.accessRole;
       delete payload.team;
@@ -54,7 +71,7 @@ const AddUser = ({ open, setOpen, userData }) => {
       if (!isNew) {
         const res = await updateUser({ ...payload, _id: userData._id }).unwrap();
         toast.success(res?.message);
-        if (admin && payload.email && payload.email.toLowerCase().trim() !== userData.email) {
+        if (manage && payload.email && payload.email.toLowerCase().trim() !== userData.email) {
           toast.info(`${res?.user?.name || "The user"} now signs in with ${res?.user?.email}.`);
         }
         if (userData?._id === user?._id) {
@@ -97,11 +114,11 @@ const AddUser = ({ open, setOpen, userData }) => {
             placeholder='Email Address'
             type='email'
             name='email'
-            label={isNew || admin ? "Email Address" : "Email Address (only an admin can change it)"}
+            label={isNew || manage ? "Email Address" : "Email Address (only an admin can change it)"}
             className='w-full rounded disabled:text-gray-500'
             register={register("email", {
               required: "Email Address is required!",
-              disabled: !isNew && !admin,
+              disabled: !isNew && !manage,
             })}
             error={errors.email?.message}
           />
@@ -121,7 +138,7 @@ const AddUser = ({ open, setOpen, userData }) => {
             />
           )}
 
-          {admin && (
+          {manage && (
             <>
               <Textbox
                 placeholder='e.g. Developer, Designer'
@@ -135,7 +152,7 @@ const AddUser = ({ open, setOpen, userData }) => {
                 <label className='w-full flex flex-col gap-1'>
                   <span className='text-slate-900'>Access Role</span>
                   <select className={selectClass} {...register("accessRole")}>
-                    {Object.entries(ROLE_LABELS).map(([value, label]) => (
+                    {roleOptions.map(([value, label]) => (
                       <option key={value} value={value}>
                         {label}
                       </option>
@@ -146,7 +163,7 @@ const AddUser = ({ open, setOpen, userData }) => {
                   <span className='text-slate-900'>Team</span>
                   <select className={selectClass} {...register("team")}>
                     <option value=''>— No team —</option>
-                    {teams.map((t) => (
+                    {teamOptions.map((t) => (
                       <option key={t._id} value={t._id}>
                         {t.name}
                       </option>
@@ -154,6 +171,11 @@ const AddUser = ({ open, setOpen, userData }) => {
                   </select>
                 </label>
               </div>
+              {manager && (
+                <p className='text-xs text-slate-500 -mt-3'>
+                  Managers can add staff only, in their own team or no team.
+                </p>
+              )}
             </>
           )}
 
