@@ -5,13 +5,16 @@ import {
   getTeams,
   updateTeam,
 } from "../controllers/teamController.js";
-import { isAdminRoute, protectRoute } from "../middleware/authMiddleware.js";
+import { protectRoute, requireRole } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
 router.get("/", protectRoute, getTeams);
-router.post("/", protectRoute, isAdminRoute, createTeam);
-router.put("/:id", protectRoute, isAdminRoute, updateTeam);
-router.delete("/:id", protectRoute, isAdminRoute, deleteTeam);
+// Admins manage every team. A manager may create one team (which they lead)
+// and edit or delete only that team; the controller checks the details.
+const canManage = requireRole("admin", "manager");
+router.post("/", protectRoute, canManage, createTeam);
+router.put("/:id", protectRoute, canManage, updateTeam);
+router.delete("/:id", protectRoute, canManage, deleteTeam);
 
 export default router;

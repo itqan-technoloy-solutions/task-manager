@@ -19,12 +19,14 @@ import {
 } from "../redux/slices/api/teamApiSlice";
 import { useGetTeamListsQuery } from "../redux/slices/api/userApiSlice";
 import { getInitials } from "../utils";
-import { ROLE_LABELS, ROLE_STYLES, isAdmin } from "../utils/roles";
+import { ROLE_LABELS, ROLE_STYLES, isAdmin, isManager } from "../utils/roles";
 
 const inputClass =
   "w-full border border-gray-300 rounded px-3 py-2 outline-none focus:ring-2 ring-blue-300";
 
 const TeamForm = ({ open, setOpen, team }) => {
+  const { user } = useSelector((state) => state.auth);
+  const admin = isAdmin(user);
   const { data: users = [] } = useGetTeamListsQuery({ search: "" }, { skip: !open });
   const [createTeam, { isLoading: creating }] = useCreateTeamMutation();
   const [updateTeam, { isLoading: updating }] = useUpdateTeamMutation();
@@ -38,14 +40,17 @@ const TeamForm = ({ open, setOpen, team }) => {
     if (!open) return;
     setName(team?.name || "");
     setDescription(team?.description || "");
-    setManager(team?.manager?._id || "");
+    setManager(team?.manager?._id || (admin ? "" : user?._id));
     setMembers((team?.members || []).map((m) => m._id));
-  }, [open, team]);
+  }, [open, team, admin, user?._id]);
 
   const managers = users.filter((u) => u.accessRole === "manager");
-  // Staff (and managers, if they also do hands-on work) can be members.
+  // Admins: staff and managers (if they also do hands-on work).
+  // Managers: staff with no team, or already in this team.
   const memberOptions = users.filter((u) =>
-    ["staff", "manager"].includes(u.accessRole)
+    admin
+      ? ["staff", "manager"].includes(u.accessRole)
+      : u.accessRole === "staff" && (!u.team || u.team._id === team?._id)
   );
 
   const toggleMember = (id) =>
@@ -56,7 +61,8 @@ const TeamForm = ({ open, setOpen, team }) => {
   const submit = async (e) => {
     e.preventDefault();
     if (!name.trim()) return toast.error("Team name is required.");
-    const body = { name, description, manager: manager || null, members };
+    const body = { name, description, members };
+    if (admin) body.manager = manager || null;
     try {
       const res = team?._id
         ? await updateTeam({ _id: team._id, ...body }).unwrap()
@@ -90,6 +96,7 @@ const TeamForm = ({ open, setOpen, team }) => {
           />
         </label>
 
+        {admin ? (
         <label className='flex flex-col gap-1'>
           <span>Manager</span>
           <select className={inputClass} value={manager} onChange={(e) => setManager(e.target.value)}>
@@ -106,12 +113,19 @@ const TeamForm = ({ open, setOpen, team }) => {
             </span>
           )}
         </label>
+        ) : (
+          <p className='text-sm text-slate-600'>
+            You lead this team. You can add staff who are not in another team.
+          </p>
+        )}
 
         <div className='flex flex-col gap-1'>
           <span>Members</span>
           <div className='max-h-48 overflow-y-auto border border-gray-300 rounded divide-y'>
             {memberOptions.length === 0 && (
-              <p className='p-3 text-sm text-gray-500'>No staff users yet.</p>
+              <p className='p-3 text-sm text-gray-500'>
+                {admin ? "No staff users yet." : "No staff without a team. Add staff on the Users page first."}
+              </p>
             )}
             {memberOptions.map((u) => {
               const elsewhere = u.team && u.team._id !== team?._id;
@@ -200,7 +214,11 @@ const TeamCard = ({ team, admin, onEdit, onDelete }) => (
 const Teams = () => {
   const { user } = useSelector((state) => state.auth);
   const admin = isAdmin(user);
+  const manager = isManager(user);
   const { data: teams = [], isLoading } = useGetTeamsQuery();
+  // A manager leads at most one team: they can create it if they have none.
+  const canCreate = admin || (manager && teams.length === 0);
+  const canEdit = (team) => admin || (manager && team.manager?._id === user?._id);
   const [deleteTeam] = useDeleteTeamMutation();
 
   const [open, setOpen] = useState(false);
@@ -231,7 +249,7 @@ const Teams = () => {
     <div className='w-full flex flex-col gap-6'>
       <div className='flex items-center justify-between'>
         <Title title={admin ? "Teams" : "My Team"} />
-        {admin && (
+        {canCreate && (
           <Button
             label='New Team'
             icon={<IoMdAdd className='text-lg' />}
@@ -243,17 +261,17 @@ const Teams = () => {
 
       {teams.length === 0 ? (
         <p className='py-10 text-center text-gray-500'>
-          {admin ? "No teams yet. Create one to group staff under a manager." : "You are not managing a team yet. Ask an admin to set one up."}
+          {admin ? "No teams yet. Create one to group staff under a manager." : "You don't lead a team yet. Create one with New Team, then add your staff."}
         </p>
       ) : (
         <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5'>
           {teams.map((t) => (
-            <TeamCard key={t._id} team={t} admin={admin} onEdit={onEdit} onDelete={onDelete} />
+            <TeamCard key={t._id} team={t} admin={canEdit(t)} onEdit={onEdit} onDelete={onDelete} />
           ))}
         </div>
       )}
 
-      {admin && <TeamForm open={open} setOpen={setOpen} team={selected} />}
+      {(admin || manager) && <TeamForm open={open} setOpen={setOpen} team={selected} />}
       <ConfirmatioDialog
         open={confirmOpen}
         setOpen={setConfirmOpen}
