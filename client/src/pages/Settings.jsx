@@ -6,7 +6,7 @@ import { AddUser, ChangePassword, Title } from "../components";
 import { setAccent, setLanguage, setTheme } from "../redux/slices/uiSlice";
 import { LANGUAGES, useT } from "../utils/i18n";
 import { ROLE_LABELS, roleOf } from "../utils/roles";
-import { ACCENT_PRESETS, applyAccent, applyTheme, isHex } from "../utils/theme";
+import { ACCENT_PRESETS, applyAccent, applyTheme, DEFAULT_ACCENT, isHex, onAccentColor } from "../utils/theme";
 
 const Section = ({ title, children }) => (
   <section className='card p-5 flex flex-col gap-4'>
@@ -106,8 +106,8 @@ const Settings = () => {
                 title={p.name}
                 aria-label={p.name}
                 onClick={() => chooseAccent(p.hex)}
-                className='w-9 h-9 rounded-full flex items-center justify-center text-white ring-offset-2 focus:ring-2'
-                style={{ backgroundColor: p.hex }}
+                className='w-9 h-9 rounded-full flex items-center justify-center ring-offset-2 focus:ring-2'
+                style={{ backgroundColor: p.hex, color: onAccentColor(p.hex) }}
               >
                 {accent.toLowerCase() === p.hex && <MdCheck size={20} />}
               </button>
@@ -117,7 +117,7 @@ const Settings = () => {
             <label className='text-sm text-gray-600'>{t("custom_color")}</label>
             <input
               type='color'
-              value={isHex(custom) ? custom : "#2563eb"}
+              value={isHex(custom) ? custom : DEFAULT_ACCENT}
               onChange={(e) => chooseAccent(e.target.value)}
               className='w-10 h-9 p-0 border rounded cursor-pointer'
             />
@@ -126,7 +126,7 @@ const Settings = () => {
               onChange={(e) => setCustom(e.target.value)}
               onBlur={() => chooseAccent(custom.trim())}
               onKeyDown={(e) => e.key === "Enter" && chooseAccent(custom.trim())}
-              placeholder='#2563eb'
+              placeholder={DEFAULT_ACCENT}
               className={clsx(
                 "w-28 px-2 py-1.5 border rounded text-sm font-mono",
                 !isHex(custom) && "border-rose-400"

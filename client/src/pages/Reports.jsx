@@ -111,7 +111,7 @@ const exportPdf = async (report, range) => {
       head: [table.head],
       body: table.rows.map((r) => r.map((c) => (typeof c === "number" && table.head[1]?.includes("USD") ? money(c) : c))),
       styles: { fontSize: 9 },
-      headStyles: { fillColor: [37, 99, 235] },
+      headStyles: { fillColor: [0, 11, 45] },
     });
     y = doc.lastAutoTable.finalY + 12;
     if (y > 260) {

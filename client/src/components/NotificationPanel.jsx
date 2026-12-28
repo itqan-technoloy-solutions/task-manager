@@ -13,10 +13,10 @@ import ViewNotification from "./ViewNotification";
 
 const ICONS = {
   alert: (
-    <HiBellAlert className='h-5 w-5 text-gray-600 group-hover:text-indigo-600' />
+    <HiBellAlert className='h-5 w-5 text-gray-600 group-hover:text-blue-600' />
   ),
   message: (
-    <BiSolidMessageRounded className='h-5 w-5 text-gray-600 group-hover:text-indigo-600' />
+    <BiSolidMessageRounded className='h-5 w-5 text-gray-600 group-hover:text-blue-600' />
   ),
 };
 
@@ -56,7 +56,7 @@ export default function NotificationPanel() {
           <div className='icon-btn'>
             <IoIosNotificationsOutline className='text-[22px]' />
             {data?.length > 0 && (
-              <span className='absolute top-1 right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#111625] text-white text-[10px] font-bold flex items-center justify-center'>
+              <span className='absolute top-1 right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 ring-2 ring-white dark:ring-card text-white text-[10px] font-bold flex items-center justify-center'>
                 {data?.length}
               </span>
             )}

@@ -99,7 +99,7 @@ const TaskCard = ({ task }) => {
                   <div
                     key={index}
                     className={clsx(
-                      "w-7 h-7 rounded-full ring-2 ring-white dark:ring-[#111625] text-white flex items-center justify-center text-[11px] font-semibold",
+                      "w-7 h-7 rounded-full ring-2 ring-white dark:ring-card text-white flex items-center justify-center text-[11px] font-semibold",
                       BGS[index % BGS?.length]
                     )}
                   >

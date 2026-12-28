@@ -20,7 +20,7 @@ const MessagesLink = () => {
     <Link to='/messages' className='icon-btn text-lg' aria-label='Messages'>
       <FaRegEnvelope />
       {count > 0 && (
-        <span className='absolute top-1 right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#111625] text-white text-[10px] font-bold flex items-center justify-center'>
+        <span className='absolute top-1 right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 ring-2 ring-white dark:ring-card text-white text-[10px] font-bold flex items-center justify-center'>
           {count > 99 ? "99+" : count}
         </span>
       )}

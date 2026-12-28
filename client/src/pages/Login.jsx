@@ -43,9 +43,9 @@ const Login = () => {
   return (
     <div className='min-h-screen w-full grid lg:grid-cols-[1.1fr_1fr] bg-page'>
       {/* Brand panel */}
-      <div className='relative hidden lg:flex flex-col justify-between overflow-hidden bg-[#0b1020] p-12 text-white'>
-        <div className='pointer-events-none absolute -top-40 -left-40 w-[32rem] h-[32rem] rounded-full bg-blue-600/40 blur-3xl' />
-        <div className='pointer-events-none absolute bottom-[-10rem] right-[-6rem] w-[28rem] h-[28rem] rounded-full bg-violet-600/30 blur-3xl' />
+      <div className='relative hidden lg:flex flex-col justify-between overflow-hidden bg-navy p-12 text-white'>
+        <div className='pointer-events-none absolute -top-40 -left-40 w-[32rem] h-[32rem] rounded-full bg-blue-600/15 blur-3xl' />
+        <div className='pointer-events-none absolute bottom-[-10rem] right-[-6rem] w-[28rem] h-[28rem] rounded-full bg-blue-600/10 blur-3xl' />
         <div
           className='pointer-events-none absolute inset-0 opacity-[0.07]'
           style={{
@@ -65,7 +65,7 @@ const Login = () => {
         <div className='relative max-w-lg'>
           <h1 className='text-5xl font-extrabold leading-[1.1] tracking-tight'>
             Plan, review and deliver{" "}
-            <span className='bg-gradient-to-r from-blue-400 to-violet-400 bg-clip-text text-transparent'>
+            <span className='bg-gradient-to-r from-blue-300 to-blue-600 bg-clip-text text-transparent'>
               great work
             </span>
             .

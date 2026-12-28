@@ -320,7 +320,7 @@ const TaskTable = ({ tasks, wide }) => {
                   {task?.team?.map((m, index) => (
                     <div
                       key={index}
-                      className='w-7 h-7 rounded-full ring-2 ring-white dark:ring-[#111625] bg-gradient-to-br from-blue-400 to-blue-700 text-white grid place-items-center text-[11px] font-semibold'
+                      className='w-7 h-7 rounded-full ring-2 ring-white dark:ring-card bg-gradient-to-br from-blue-400 to-blue-700 text-white grid place-items-center text-[11px] font-semibold'
                     >
                       <UserInfo user={m} />
                     </div>

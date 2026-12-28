@@ -35,8 +35,8 @@ const UserAvatar = () => {
       <div className=''>
         <Menu as='div' className='relative inline-block text-left'>
           <div>
-            <Menu.Button className='ml-1 w-10 h-10 grid place-items-center rounded-full bg-gradient-to-br from-blue-400 to-blue-700 ring-4 ring-blue-500/10 hover:ring-blue-500/25 transition'>
-              <span className='text-white text-sm font-semibold'>
+            <Menu.Button className='ml-1 w-10 h-10 grid place-items-center rounded-full bg-gradient-to-br from-blue-400 to-blue-700 text-white ring-4 ring-blue-500/10 hover:ring-blue-500/25 transition'>
+              <span className='text-sm font-semibold'>
                 {getInitials(user?.name)}
               </span>
             </Menu.Button>

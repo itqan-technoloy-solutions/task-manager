@@ -87,9 +87,9 @@ const Sidebar = () => {
   };
 
   return (
-    <div className='relative w-full h-full flex flex-col bg-[#0b1020] text-slate-300 overflow-hidden'>
+    <div className='relative w-full h-full flex flex-col bg-navy text-slate-300 overflow-hidden'>
       {/* soft accent glow */}
-      <div className='pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-blue-600/25 blur-3xl' />
+      <div className='pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-blue-600/10 blur-3xl' />
 
       <Link to='/dashboard' onClick={closeSidebar} className='relative flex items-center gap-3 px-5 pt-6 pb-5'>
         <img src='/itqan-logo.png' alt='' className='w-10 h-10 rounded-xl ring-1 ring-white/10' />
