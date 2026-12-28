@@ -120,10 +120,10 @@ const registerUser = asyncHandler(async (req, res) => {
   // Welcome email (the password is never emailed; the admin shares it).
   sendMail({
     to: user.email,
-    subject: "Your TaskMe account",
+    subject: "Your Itqan TS account",
     html: layout(
       `Welcome, ${user.name}`,
-      `An account has been created for you on TaskMe.\nSign in with this email address (${user.email}) and the password your administrator gives you, then change it from your profile menu.`,
+      `An account has been created for you on Itqan TS.\nSign in with this email address (${user.email}) and the password your administrator gives you, then change it from your profile menu.`,
       "/log-in"
     ),
   }).catch(() => {});

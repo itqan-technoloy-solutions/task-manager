@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { FaChartPie, FaCheckDouble, FaUsers } from "react-icons/fa";
-import { MdOutlineAddTask } from "react-icons/md";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -56,11 +55,9 @@ const Login = () => {
         />
 
         <div className='relative flex items-center gap-3'>
-          <span className='grid place-items-center w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 shadow-lg shadow-blue-600/40'>
-            <MdOutlineAddTask className='text-2xl' />
-          </span>
+          <img src='/itqan-logo.png' alt='' className='w-11 h-11 rounded-xl ring-1 ring-white/10' />
           <span>
-            <span className='block text-xl font-bold leading-tight'>TaskMe</span>
+            <span className='block text-xl font-bold leading-tight'>Itqan TS</span>
             <span className='block text-xs text-slate-400'>by ITQAN Technology Solutions</span>
           </span>
         </div>
@@ -99,10 +96,8 @@ const Login = () => {
       <div className='flex items-center justify-center p-6 sm:p-12'>
         <form onSubmit={handleSubmit(handleLogin)} className='w-full max-w-sm flex flex-col gap-7'>
           <div className='lg:hidden flex items-center gap-3'>
-            <span className='grid place-items-center w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white'>
-              <MdOutlineAddTask className='text-xl' />
-            </span>
-            <span className='text-xl font-bold text-slate-900'>TaskMe</span>
+            <img src='/itqan-logo.png' alt='' className='w-10 h-10 rounded-xl ring-1 ring-white/10' />
+            <span className='text-xl font-bold text-slate-900'>Itqan TS</span>
           </div>
 
           <div>

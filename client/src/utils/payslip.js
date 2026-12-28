@@ -6,7 +6,7 @@ export const periodLabel = (period) => moment(period, "YYYY-MM").format("MMMM YY
 
 const drawPayslip = (doc, autoTable, slip, period, paidAt) => {
   doc.setFontSize(18);
-  doc.text("TaskMe", 14, 18);
+  doc.text("Itqan TS", 14, 18);
   doc.setFontSize(12);
   doc.text(`Payslip - ${periodLabel(period)}`, 14, 26);
   doc.setFontSize(10);

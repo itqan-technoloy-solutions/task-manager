@@ -91,14 +91,14 @@ const rangeLabel = ({ dateFrom, dateTo }) =>
     ? `${dateFrom ? moment(dateFrom).format("D MMM YYYY") : "start"} – ${dateTo ? moment(dateTo).format("D MMM YYYY") : "today"}`
     : "All time";
 
-const fileName = (ext) => `taskme-report-${moment().format("YYYY-MM-DD")}.${ext}`;
+const fileName = (ext) => `itqan-ts-report-${moment().format("YYYY-MM-DD")}.${ext}`;
 
 const exportPdf = async (report, range) => {
   const [{ jsPDF }, autoTableModule] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
   const autoTable = autoTableModule.autoTable || autoTableModule.default;
   const doc = new jsPDF();
   doc.setFontSize(16);
-  doc.text("TaskMe report", 14, 16);
+  doc.text("Itqan TS report", 14, 16);
   doc.setFontSize(10);
   doc.text(`Period: ${rangeLabel(range)}   Generated: ${moment().format("D MMM YYYY HH:mm")}`, 14, 23);
   let y = 30;

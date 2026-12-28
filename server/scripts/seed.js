@@ -279,7 +279,7 @@ const buildData = async (created) => {
     msg(yusuf, omar, "Login crash", "I can reproduce the crash on Android 11 only. Logs attached in the task.", 1, false),
     msg(muna, admin, "Invoices", "Milestone 2 for Badbaado has been paid. Nuura's deposit is in.", 3, false),
     ...allSample.map((u) =>
-      msg(admin, u, "Welcome to TaskMe", "Hi everyone - all our work now goes through TaskMe. Managers create tasks, I review them, and you can track progress per project.", 7, u !== hodan, true)
+      msg(admin, u, "Welcome to Itqan TS", "Hi everyone - all our work now goes through Itqan TS. Managers create tasks, I review them, and you can track progress per project.", 7, u !== hodan, true)
     ),
   ]));
 

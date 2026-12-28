@@ -39,10 +39,10 @@ export const layout = (heading, text, link) => `
     <p style="white-space:pre-line;line-height:1.5">${escapeHtml(text)}</p>
     ${
       link
-        ? `<p><a href="${appUrl()}${link}" style="background:#1d4ed8;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Open TaskMe</a></p>`
+        ? `<p><a href="${appUrl()}${link}" style="background:#1d4ed8;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Open Itqan TS</a></p>`
         : ""
     }
-    <p style="color:#888;font-size:12px">Sent by TaskMe</p>
+    <p style="color:#888;font-size:12px">Sent by Itqan TS</p>
   </div>`;
 
 // to: one address or a list. Returns { sent, reason? }.

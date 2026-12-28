@@ -16,7 +16,6 @@ import { HiUserGroup } from "react-icons/hi";
 import { IoCheckmarkDoneOutline } from "react-icons/io5";
 import {
   MdDashboard,
-  MdOutlineAddTask,
   MdOutlinePendingActions,
   MdOutlineRateReview,
   MdSettings,
@@ -93,11 +92,9 @@ const Sidebar = () => {
       <div className='pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-blue-600/25 blur-3xl' />
 
       <Link to='/dashboard' onClick={closeSidebar} className='relative flex items-center gap-3 px-5 pt-6 pb-5'>
-        <span className='grid place-items-center w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 shadow-lg shadow-blue-600/40'>
-          <MdOutlineAddTask className='text-white text-xl' />
-        </span>
+        <img src='/itqan-logo.png' alt='' className='w-10 h-10 rounded-xl ring-1 ring-white/10' />
         <span>
-          <span className='block text-lg font-bold text-white leading-tight'>TaskMe</span>
+          <span className='block text-lg font-bold text-white leading-tight'>Itqan TS</span>
           <span className='block text-[11px] text-slate-500'>by ITQAN</span>
         </span>
       </Link>
